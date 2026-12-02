@@ -81,6 +81,8 @@ public:
     * extra round \c FINAL_MIX_NUM_ROUNDS adds.
     */
     static constexpr int PERIODIC_MIX_NUM_ROUNDS = Castella::NUM_ROUNDS_MIN<N>();
+    static_assert(PERIODIC_MIX_NUM_ROUNDS >= Castella::NUM_ROUNDS_MIN<N>());
+    static_assert(PERIODIC_MIX_NUM_ROUNDS <= Castella::NUM_ROUNDS_MAX);
 
     /// The number of permutation rounds used at finalization
     /**
@@ -96,6 +98,7 @@ public:
     * this one.
     */
     static constexpr int FINAL_MIX_NUM_ROUNDS = Castella::NUM_ROUNDS_MIN<N>() + 1;
+    static_assert(FINAL_MIX_NUM_ROUNDS >= Castella::NUM_ROUNDS_MIN<N>());
     static_assert(FINAL_MIX_NUM_ROUNDS <= Castella::NUM_ROUNDS_MAX);
 
 private:

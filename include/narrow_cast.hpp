@@ -35,7 +35,7 @@ narrow_cast(const std::integral auto value)
 {
     if (!in_range<To>(value))
     {
-        throw std::range_error{"narrowing error"};
+        throw std::range_error("narrowing error");
     }
 
     return static_cast<To>(value);

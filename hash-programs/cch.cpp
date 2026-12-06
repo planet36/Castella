@@ -109,8 +109,9 @@ print_usage()
     std::println("                        options itself.  An untagged line needs the same");
     std::println("                        --chunk-size and --mix-rate that produced it.  The");
     std::println("                        output size is inferred from the digest length.  Empty");
-    std::println("                        lines and lines starting with '#' are ignored.  A line");
-    std::println("                        containing a control character is improperly formatted.");
+    std::println("                        lines and lines starting with '#' are ignored.  An");
+    std::println("                        improperly formatted line, such as one containing a");
+    std::println("                        control character, fails the run.");
 
     std::println("  --chunk-size=BYTES");
     std::println("                        Specify the size of a tree chunk.  Different chunk sizes");

@@ -175,17 +175,15 @@ struct verification_totals final
     int64_t num_unreadable = 0;
     int64_t num_malformed = 0;
 
-    /// Whether every listed file was read and matched
+    /// Whether every line was properly formatted, and every listed file was read and matched
     /**
-    * Improperly formatted lines only warn.  On their own, they do not fail the
-    * run, which is the cksum convention these programs follow deliberately.
-    * The exception is a checkfile with no valid line at all, which the
-    * checkfile loop reports separately.
+    * An improperly formatted line fails the run, as it does under
+    * <code>cksum --strict</code>.  A line that cannot be parsed may name a file
+    * that then goes unverified, so it must not pass quietly.
     */
     [[nodiscard]] bool all_ok() const noexcept
     {
-        return (num_mismatched == 0) && (num_unreadable == 0) &&
-               ((num_matched > 0) || (num_malformed == 0));
+        return (num_mismatched == 0) && (num_unreadable == 0) && (num_malformed == 0);
     }
 };
 
@@ -196,8 +194,8 @@ struct verification_totals final
 *
 * Empty lines and lines starting with '#' are skipped.  A line containing a
 * control character is counted as malformed.  Every other line goes to
-* \a parse_line.  A line it rejects is counted as malformed and nothing else
-* happens to it.  A line it accepts goes to \a verify_line, which
+* \a parse_line.  A line it rejects is counted as malformed, which fails the
+* run, and nothing else happens to it.  A line it accepts goes to \a verify_line, which
 * recomputes the digest, prints the per-file OK/FAILED result, and updates the
 * totals.  After all checkfiles, the cksum-style summary warnings are printed
 * to stderr.
@@ -210,8 +208,9 @@ struct verification_totals final
 * \param verify_line callable taking what \a parse_line returned, as
 *        <code>verify_line(const auto& cl_fields, verification_totals& totals)</code>
 * \return the program exit status, which is \c EXIT_SUCCESS only if every
-*         checkfile was readable, every listed file matched, and at least one
-*         properly formatted line was found in each checkfile
+*         checkfile was readable, every line was properly formatted, every
+*         listed file matched, and at least one properly formatted line was
+*         found in each checkfile
 */
 [[nodiscard]] int
 run_check_files(const std::vector<std::string>& checkfile_paths,

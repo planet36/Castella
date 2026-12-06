@@ -19,7 +19,7 @@ FAIL=0
 # The number of assertions this script is expected to make.  Without it, a
 # run missing an assertion would still report "0 failed" and exit 0.  Update
 # this when assertions are added or removed.
-declare -r EXPECTED_ASSERTIONS=165
+declare -r EXPECTED_ASSERTIONS=167
 
 function assert_eq_cmd_str
 {
@@ -829,6 +829,31 @@ assert_eq_cmd_str_status \
 assert_eq_cmd_str_status \
     'echo "not a checksum line" | ./castella --check - 2>/dev/null' \
     '' \
+    1
+
+# An improperly formatted line fails the run even beside a valid one, because
+# the file it names would otherwise go unverified.  The valid line is still
+# verified.  The corrupted line is an untagged line whose first hex digit is
+# replaced by 'Z'.
+
+{
+    cat "${CASTELLA_TMP}/castella-sums.txt"
+    ./castella --untagged "${CASTELLA_TMP}/test-100B.txt" | sed '1s/^./Z/'
+} > "${CASTELLA_TMP}/castella-corrupted-line.txt" || exit
+
+{
+    cat "${CASTELLA_TMP}/cch-sums.txt"
+    ./cch --untagged "${CASTELLA_TMP}/test-100B.txt" | sed '1s/^./Z/'
+} > "${CASTELLA_TMP}/cch-corrupted-line.txt" || exit
+
+assert_eq_cmd_str_status \
+    './castella --check ${CASTELLA_TMP}/castella-corrupted-line.txt 2>/dev/null' \
+    "'${CASTELLA_TMP}/test-100KB.txt': OK" \
+    1
+
+assert_eq_cmd_str_status \
+    './cch --check ${CASTELLA_TMP}/cch-corrupted-line.txt 2>/dev/null' \
+    "'${CASTELLA_TMP}/test-100KB.txt': OK" \
     1
 
 # One program's --tag lines are not another's (the program name is part of

@@ -225,8 +225,8 @@ print_usage()
     std::println("                        produced it.  The output size is inferred from the");
     std::println("                        digest length.  Keyed digests verify only with the same");
     std::println("                        --key-file.  Empty lines and lines starting with '#' are");
-    std::println("                        ignored.  A line containing a control character is");
-    std::println("                        improperly formatted.");
+    std::println("                        ignored.  An improperly formatted line, such as one");
+    std::println("                        containing a control character, fails the run.");
 
     std::println("  --chunk-size=BYTES");
     std::println("                        Specify the size of a tree chunk.  Different chunk sizes");

@@ -24,7 +24,9 @@ With `--untagged`, each line is instead the reversed style, without the digest t
 
 Neither program writes a line containing a control character (a byte below 0x20, or 0x7F).  A FILE whose name contains one is refused, as is such a checkfile or `--key-file`, and `--check` treats a line containing one as improperly formatted.
 
-Both programs also verify digests with `-c`/`--check`, where `--quiet` suppresses the per-file `OK` lines.  Each FILE argument is then a checkfile of previously produced lines, in either format.  A tag line carries its own parameters, while an untagged line takes them from the check command line, so non-default digest-relevant options must be repeated.  Digest comparison is constant time, and the accounting, warnings, and exit status follow the `cksum --check` conventions.
+Both programs also verify digests with `-c`/`--check`, where `--quiet` suppresses the per-file `OK` lines.  Each FILE argument is then a checkfile of previously produced lines, in either format.  A tag line carries its own parameters, while an untagged line takes them from the check command line, so non-default digest-relevant options must be repeated.  Digest comparison is constant time, and the accounting, warnings, and exit status follow the `cksum --check` conventions, with one exception.  An improperly formatted line fails the run, as it does under `cksum --strict`, since a line that cannot be parsed may name a file that then goes unverified.
+
+A clearsigned checkfile (`gpg --clearsign`) therefore fails as it stands, because its PGP armor lines are improperly formatted.  Verify it through gpg instead, as in `gpg --decrypt SUMS.asc | castella --check -`, under `set -o pipefail` so that a bad signature fails the pipeline.  A detached signature (`gpg --detach-sign`) leaves the checkfile plain, so `gpg --verify SUMS.sig SUMS && castella --check SUMS` needs no such step.
 
 `castella` also computes keyed hashes (MACs) with `--key-file=FILE`.  The key is the file's exact bytes, so it never appears on the command line or in `/proc`.  It must be at least 32 bytes long, and at most the smaller of 4096 bytes and the chunk size minus 10.
 

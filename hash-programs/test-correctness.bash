@@ -19,7 +19,7 @@ FAIL=0
 # The number of assertions this script is expected to make.  Without it, a
 # run missing an assertion would still report "0 failed" and exit 0.  Update
 # this when assertions are added or removed.
-declare -r EXPECTED_ASSERTIONS=150
+declare -r EXPECTED_ASSERTIONS=165
 
 function assert_eq_cmd_str
 {
@@ -971,6 +971,152 @@ assert_eq_cmd_str_status \
 assert_eq_cmd_str_status \
     './castella --untagged --key-file=${CASTELLA_TMP}/test-key1.bin ${CASTELLA_TMP}/test-100KB.txt | ./castella --check - 2>/dev/null' \
     "'${CASTELLA_TMP}/test-100KB.txt': FAILED" \
+    1
+
+# A file name containing a control character is refused before the file is
+# read, so no digest line names it.  Each of these files exists and is
+# readable, so only the refusal stops it from being hashed.
+
+CONTROL_PATHS=(
+    "${CASTELLA_TMP}/$(printf 'newline\nname')"
+    "${CASTELLA_TMP}/$(printf 'return\rname')"
+    "${CASTELLA_TMP}/$(printf 'tab\tname')"
+    "${CASTELLA_TMP}/$(printf 'escape\033[2Jname')"
+    "${CASTELLA_TMP}/$(printf 'delete\177name')"
+)
+
+for I in "${!CONTROL_PATHS[@]}"
+do
+    printf 'control file %d\n' "$I" > "${CONTROL_PATHS[I]}" || exit
+done
+
+assert_eq_cmd_str_status \
+    './castella "${CONTROL_PATHS[@]}" 2>/dev/null' \
+    '' \
+    1
+
+assert_eq_cmd_str_status \
+    './cch "${CONTROL_PATHS[@]}" 2>/dev/null' \
+    '' \
+    1
+
+assert_eq_cmd_str_status \
+    './castella "${CONTROL_PATHS[@]}" 2>&1 >/dev/null | grep --count ": file name contains a control character$"' \
+    5 \
+    1
+
+assert_eq_cmd_str_status \
+    './cch "${CONTROL_PATHS[@]}" 2>&1 >/dev/null | grep --count ": file name contains a control character$"' \
+    5 \
+    1
+
+# A refused name is shown with each control character as an octal escape, so
+# the terminal never receives the raw byte and the name can be pasted into a
+# shell.
+
+assert_eq_cmd_str_status \
+    './castella "${CONTROL_PATHS[0]}" 2>&1 >/dev/null' \
+    "castella: \$'${CASTELLA_TMP}/newline\\012name': file name contains a control character" \
+    1
+
+# A name crafted to carry a second digest line, for a file named "victim", is
+# refused like any other.  Before the refusal, the split line injected a valid
+# line that --check would have verified.  The ordinary file beside it is still
+# hashed.
+
+INJECTED_PATH="${CASTELLA_TMP}/$(printf 'x\n%064d  victim\n#' 0)"
+printf 'injected\n' > "${INJECTED_PATH}" || exit
+
+CASTELLA_100B_LINE=$(./castella --untagged "${CASTELLA_TMP}/test-100B.txt") || exit
+CCH_100B_LINE=$(./cch --untagged "${CASTELLA_TMP}/test-100B.txt") || exit
+
+assert_eq_cmd_str_status \
+    './castella --untagged ${CASTELLA_TMP}/test-100B.txt "${INJECTED_PATH}" 2>/dev/null' \
+    "${CASTELLA_100B_LINE}" \
+    1
+
+assert_eq_cmd_str_status \
+    './cch --untagged ${CASTELLA_TMP}/test-100B.txt "${INJECTED_PATH}" 2>/dev/null' \
+    "${CCH_100B_LINE}" \
+    1
+
+# A checkfile line containing a control character is malformed.  Each line
+# below would verify if the control character were ignored.  The first names
+# an existing file whose name holds ESC.  The second has a NUL after a real
+# path, which open() would stop at.
+
+{
+    printf '%s  ' "$(./castella --untagged - < "${CONTROL_PATHS[3]}" | first_field)"
+    printf "'%s'\n" "${CONTROL_PATHS[3]}"
+} > "${CASTELLA_TMP}/castella-escape-line.txt" || exit
+
+{
+    printf '%s  ' "$(./cch --untagged - < "${CONTROL_PATHS[3]}" | first_field)"
+    printf "'%s'\n" "${CONTROL_PATHS[3]}"
+} > "${CASTELLA_TMP}/cch-escape-line.txt" || exit
+
+printf '%s  %s\0junk\n' "$(first_field <<< "${CASTELLA_100B_LINE}")" "${CASTELLA_TMP}/test-100B.txt" \
+    > "${CASTELLA_TMP}/castella-nul-line.txt" || exit
+
+printf '%s  %s\0junk\n' "$(first_field <<< "${CCH_100B_LINE}")" "${CASTELLA_TMP}/test-100B.txt" \
+    > "${CASTELLA_TMP}/cch-nul-line.txt" || exit
+
+assert_eq_cmd_str_status \
+    './castella --check ${CASTELLA_TMP}/castella-escape-line.txt 2>/dev/null' \
+    '' \
+    1
+
+assert_eq_cmd_str_status \
+    './cch --check ${CASTELLA_TMP}/cch-escape-line.txt 2>/dev/null' \
+    '' \
+    1
+
+assert_eq_cmd_str_status \
+    './castella --check ${CASTELLA_TMP}/castella-nul-line.txt 2>/dev/null' \
+    '' \
+    1
+
+assert_eq_cmd_str_status \
+    './cch --check ${CASTELLA_TMP}/cch-nul-line.txt 2>/dev/null' \
+    '' \
+    1
+
+# A line starting with '#' is still ignored whatever it holds, since it is
+# never parsed or printed.
+
+{
+    printf '# a comment holding an escape \033[2J\n'
+    cat "${CASTELLA_TMP}/castella-sums.txt"
+} > "${CASTELLA_TMP}/castella-sums-escape-comment.txt" || exit
+
+assert_eq_cmd_str \
+    './castella --check ${CASTELLA_TMP}/castella-sums-escape-comment.txt' \
+    "'${CASTELLA_TMP}/test-100KB.txt': OK"
+
+# A checkfile or key file whose name contains a control character is refused
+# too.  Each of these is a valid checkfile or key under another name.
+
+CASTELLA_CHECKFILE_NEWLINE="${CASTELLA_TMP}/$(printf 'castella\nsums')"
+CCH_CHECKFILE_NEWLINE="${CASTELLA_TMP}/$(printf 'cch\nsums')"
+KEY_FILE_NEWLINE="${CASTELLA_TMP}/$(printf 'key\nfile')"
+
+cp -- "${CASTELLA_TMP}/castella-sums.txt" "${CASTELLA_CHECKFILE_NEWLINE}" || exit
+cp -- "${CASTELLA_TMP}/cch-sums.txt"      "${CCH_CHECKFILE_NEWLINE}"      || exit
+cp -- "${CASTELLA_TMP}/test-key1.bin"     "${KEY_FILE_NEWLINE}"           || exit
+
+assert_eq_cmd_str_status \
+    './castella --check "${CASTELLA_CHECKFILE_NEWLINE}" 2>/dev/null' \
+    '' \
+    1
+
+assert_eq_cmd_str_status \
+    './cch --check "${CCH_CHECKFILE_NEWLINE}" 2>/dev/null' \
+    '' \
+    1
+
+assert_eq_cmd_str_status \
+    './castella --key-file="${KEY_FILE_NEWLINE}" ${CASTELLA_TMP}/test-100B.txt 2>/dev/null' \
+    '' \
     1
 
 # Out-of-range option values must be rejected, not silently clamped.

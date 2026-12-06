@@ -200,6 +200,8 @@ print_usage()
 
     std::println("Compute the Castella hash.");
     std::println("If FILE is absent, or when FILE is '-', read standard input.");
+    std::println("A FILE whose name contains a control character (a byte below 0x20, or 0x7F)");
+    std::println("is refused.");
     std::println("Castella is a personal research project that has not been standardized,");
     std::println("externally reviewed, or cryptanalyzed by anyone but its author.  Do not");
     std::println("use it where security matters.");
@@ -223,9 +225,8 @@ print_usage()
     std::println("                        produced it.  The output size is inferred from the");
     std::println("                        digest length.  Keyed digests verify only with the same");
     std::println("                        --key-file.  Empty lines and lines starting with '#' are");
-    std::println("                        ignored.");
-    std::println("                        (A FILE whose name contains a newline cannot be");
-    std::println("                        verified.)");
+    std::println("                        ignored.  A line containing a control character is");
+    std::println("                        improperly formatted.");
 
     std::println("  --chunk-size=BYTES");
     std::println("                        Specify the size of a tree chunk.  Different chunk sizes");
@@ -506,6 +507,10 @@ get_max_key_size_bytes(const int chunk_size_bytes) noexcept
 [[nodiscard]] key_buffer
 read_key_file(const std::string& path, const int max_size_bytes)
 {
+    if (contains_control_char(path))
+        errx(EXIT_FAILURE, "%s: key file name contains a control character",
+             quote_shell_dollar_always(path).c_str());
+
     std::ifstream file(path, std::ios::binary);
 
     if (!file.is_open())
@@ -881,6 +886,17 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
 
     for (const auto& path : paths)
     {
+        // A digest line naming this file would break the line format, so the
+        // file is refused before it is read.
+        if (contains_control_char(path))
+        {
+            (void)std::fflush(stdout);
+            warnx("%s: file name contains a control character",
+                  quote_shell_dollar_always(path).c_str());
+            exit_status = EXIT_FAILURE;
+            continue;
+        }
+
         try
         {
             const auto digest_bytes =

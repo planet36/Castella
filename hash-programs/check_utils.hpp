@@ -19,6 +19,8 @@
 
 #pragma once
 
+#include "quote_shell_always.hpp"
+
 #include <algorithm>
 #include <charconv>
 #include <cinttypes>
@@ -48,8 +50,8 @@ contains_control_char(const std::string_view s) noexcept
 {
     return std::ranges::any_of(s, [](const char c) noexcept
     {
-        const auto byte = static_cast<unsigned char>(c);
-        return (byte < 0x20) || (byte == 0x7F);
+        const auto byte = static_cast<std::byte>(c);
+        return (byte < std::byte{0x20}) || (byte == std::byte{0x7F});
     });
 }
 
@@ -189,9 +191,13 @@ struct verification_totals final
 
 /// The --check main loop, reading each checkfile and verifying its lines
 /**
-* Empty lines and lines starting with '#' are skipped.  Every other line goes
-* to \a parse_line.  A line it rejects is counted as malformed and nothing
-* else happens to it.  A line it accepts goes to \a verify_line, which
+* A checkfile whose name contains a control character is refused, and counts
+* as one that could not be opened.
+*
+* Empty lines and lines starting with '#' are skipped.  A line containing a
+* control character is counted as malformed.  Every other line goes to
+* \a parse_line.  A line it rejects is counted as malformed and nothing else
+* happens to it.  A line it accepts goes to \a verify_line, which
 * recomputes the digest, prints the per-file OK/FAILED result, and updates the
 * totals.  After all checkfiles, the cksum-style summary warnings are printed
 * to stderr.
@@ -217,6 +223,14 @@ run_check_files(const std::vector<std::string>& checkfile_paths,
 
     for (const auto& path : checkfile_paths)
     {
+        if (contains_control_char(path))
+        {
+            warnx("%s: checkfile name contains a control character",
+                  quote_shell_dollar_always(path).c_str());
+            any_checkfile_failed = true;
+            continue;
+        }
+
         std::ifstream file;
 
         if (path != "-")
@@ -244,6 +258,18 @@ run_check_files(const std::vector<std::string>& checkfile_paths,
         {
             if (std::empty(line) || line.starts_with('#'))
                 continue;
+
+            // Neither program ever writes a control character into a digest
+            // line, so a line holding one is malformed, however it would parse.
+            // That keeps such bytes out of the OK and FAILED output.  It also
+            // keeps a NUL in a path from making open() read a shorter path than
+            // the one printed.
+            if (contains_control_char(line))
+            {
+                ++totals.num_malformed;
+                ++num_malformed_this_file;
+                continue;
+            }
 
             auto cl_fields = parse_line(std::string_view{line});
 

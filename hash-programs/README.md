@@ -22,6 +22,8 @@ With `--untagged`, each line is instead the reversed style, without the digest t
 
     digest  'FILE'
 
+Neither program writes a line containing a control character (a byte below 0x20, or 0x7F).  A FILE whose name contains one is refused, as is such a checkfile or `--key-file`, and `--check` treats a line containing one as improperly formatted.
+
 Both programs also verify digests with `-c`/`--check`, where `--quiet` suppresses the per-file `OK` lines.  Each FILE argument is then a checkfile of previously produced lines, in either format.  A tag line carries its own parameters, while an untagged line takes them from the check command line, so non-default digest-relevant options must be repeated.  Digest comparison is constant time, and the accounting, warnings, and exit status follow the `cksum --check` conventions.
 
 `castella` also computes keyed hashes (MACs) with `--key-file=FILE`.  The key is the file's exact bytes, so it never appears on the command line or in `/proc`.  It must be at least 32 bytes long, and at most the smaller of 4096 bytes and the chunk size minus 10.
@@ -52,6 +54,7 @@ A system-wide install into `/usr/local` does need root.  Build as yourself first
 * the last of `--tag` and `--untagged` wins,
 * `--check` verifies both output formats and fails corrupted or malformed lines with a nonzero exit status,
 * file names that need quoting, such as one holding a single quote or a byte that is not valid UTF-8, round-trip through `--check` in both formats,
+* a file, checkfile, or key file whose name contains a control character is refused, and a checkfile line containing one is improperly formatted, so a crafted name cannot add a line to a checkfile,
 * out-of-range option values, a `--custom` string holding a control character, `--quiet` without `--check`, a missing file, an unrecognized option, and a key file shorter than 32 bytes are all rejected, and
 * the keyed mode works: a pinned MAC value, keyed ≠ unkeyed, per-key distinctness, thread and I/O invariance, a size-16 MAC that is not a prefix of the size-32 one, and verification failing with the wrong key or no key.
 

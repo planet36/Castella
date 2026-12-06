@@ -87,6 +87,8 @@ print_usage()
 
     std::println("Compute the Compress-Castella hash (CCH).");
     std::println("If FILE is absent, or when FILE is '-', read standard input.");
+    std::println("A FILE whose name contains a control character (a byte below 0x20, or 0x7F)");
+    std::println("is refused.");
     std::println("CCH is a fast NON-CRYPTOGRAPHIC checksum.  Do not use it where security");
     std::println("matters.");
     std::println("");
@@ -107,9 +109,8 @@ print_usage()
     std::println("                        options itself.  An untagged line needs the same");
     std::println("                        --chunk-size and --mix-rate that produced it.  The");
     std::println("                        output size is inferred from the digest length.  Empty");
-    std::println("                        lines and lines starting with '#' are ignored.");
-    std::println("                        (A FILE whose name contains a newline cannot be");
-    std::println("                        verified.)");
+    std::println("                        lines and lines starting with '#' are ignored.  A line");
+    std::println("                        containing a control character is improperly formatted.");
 
     std::println("  --chunk-size=BYTES");
     std::println("                        Specify the size of a tree chunk.  Different chunk sizes");
@@ -526,6 +527,17 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
 
     for (const auto& path : paths)
     {
+        // A digest line naming this file would break the line format, so the
+        // file is refused before it is read.
+        if (contains_control_char(path))
+        {
+            (void)std::fflush(stdout);
+            warnx("%s: file name contains a control character",
+                  quote_shell_dollar_always(path).c_str());
+            exit_status = EXIT_FAILURE;
+            continue;
+        }
+
         try
         {
             const auto digest_bytes =

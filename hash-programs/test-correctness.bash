@@ -19,7 +19,7 @@ FAIL=0
 # The number of assertions this script is expected to make.  Without it, a
 # run missing an assertion would still report "0 failed" and exit 0.  Update
 # this when assertions are added or removed.
-declare -r EXPECTED_ASSERTIONS=141
+declare -r EXPECTED_ASSERTIONS=149
 
 function assert_eq_cmd_str
 {
@@ -837,6 +837,83 @@ assert_eq_cmd_str_status \
 assert_eq_cmd_str_status \
     './cch --tag ${CASTELLA_TMP}/test-100B.txt | ./castella --check - 2>/dev/null' \
     '' \
+    1
+
+# File names that need quoting, or that look like part of a line format,
+# round-trip through --check in both formats.  None holds a control character.
+# The first is not valid UTF-8, which LC_ALL=C passes through unchanged.  Each
+# file has distinct contents, so a line that named the wrong file would fail.
+#
+# The checks count the OK lines rather than trusting the exit status alone,
+# because a misparsed line only warns while other lines are valid.
+
+AWKWARD_PATHS=(
+    "${CASTELLA_TMP}/$(printf 'a\\b\377')"
+    "${CASTELLA_TMP}/it's"
+    "${CASTELLA_TMP}/ leading space"
+    "${CASTELLA_TMP}/trailing space "
+    "${CASTELLA_TMP}/two  spaces"
+    "${CASTELLA_TMP}/#hash"
+    "${CASTELLA_TMP}/x = y"
+)
+
+for I in "${!AWKWARD_PATHS[@]}"
+do
+    printf 'awkward file %d\n' "$I" > "${AWKWARD_PATHS[I]}" || exit
+done
+
+./castella --tag      "${AWKWARD_PATHS[@]}" > "${CASTELLA_TMP}/castella-awkward-tag.txt"      || exit
+./castella --untagged "${AWKWARD_PATHS[@]}" > "${CASTELLA_TMP}/castella-awkward-untagged.txt" || exit
+./cch      --tag      "${AWKWARD_PATHS[@]}" > "${CASTELLA_TMP}/cch-awkward-tag.txt"           || exit
+./cch      --untagged "${AWKWARD_PATHS[@]}" > "${CASTELLA_TMP}/cch-awkward-untagged.txt"      || exit
+
+assert_eq_cmd_str_status \
+    './castella --check ${CASTELLA_TMP}/castella-awkward-tag.txt 2>/dev/null | grep --count ": OK$"' \
+    7 \
+    0
+
+assert_eq_cmd_str_status \
+    './castella --check ${CASTELLA_TMP}/castella-awkward-untagged.txt 2>/dev/null | grep --count ": OK$"' \
+    7 \
+    0
+
+assert_eq_cmd_str_status \
+    './cch --check ${CASTELLA_TMP}/cch-awkward-tag.txt 2>/dev/null | grep --count ": OK$"' \
+    7 \
+    0
+
+assert_eq_cmd_str_status \
+    './cch --check ${CASTELLA_TMP}/cch-awkward-untagged.txt 2>/dev/null | grep --count ": OK$"' \
+    7 \
+    0
+
+# Once the contents change, every line fails as a mismatch.  That proves each
+# named file was read, since a file that could not be opened prints
+# "FAILED open or read" instead.
+
+for I in "${!AWKWARD_PATHS[@]}"
+do
+    printf 'changed file %d\n' "$I" > "${AWKWARD_PATHS[I]}" || exit
+done
+
+assert_eq_cmd_str_status \
+    './castella --check ${CASTELLA_TMP}/castella-awkward-tag.txt 2>/dev/null | grep --count ": FAILED$"' \
+    7 \
+    1
+
+assert_eq_cmd_str_status \
+    './castella --check ${CASTELLA_TMP}/castella-awkward-untagged.txt 2>/dev/null | grep --count ": FAILED$"' \
+    7 \
+    1
+
+assert_eq_cmd_str_status \
+    './cch --check ${CASTELLA_TMP}/cch-awkward-tag.txt 2>/dev/null | grep --count ": FAILED$"' \
+    7 \
+    1
+
+assert_eq_cmd_str_status \
+    './cch --check ${CASTELLA_TMP}/cch-awkward-untagged.txt 2>/dev/null | grep --count ": FAILED$"' \
+    7 \
     1
 
 # Verify the "--key-file" keyed (MAC) mode of castella.

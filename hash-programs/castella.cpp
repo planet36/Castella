@@ -160,7 +160,7 @@ get_necessary_num_rounds(const int digest_size_bytes) noexcept
 
 // The --rounds help text prints one claimed bound and one default, which hold for every --size
 // only while the claim does not depend on the capacity.
-static_assert([]() consteval {
+static_assert([] consteval {
     using Castella::Duplex;
     for (int C = Duplex::C_MIN; C <= Duplex::C_MAX; C += 2)
     {

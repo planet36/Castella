@@ -27,7 +27,7 @@
 
 inline constexpr std::string_view program_author = "Steven Ward";
 inline constexpr std::string_view program_license = "MPL-2.0";
-inline constexpr std::string_view program_version = "2026-08-08";
+inline constexpr std::string_view program_version = "2026-12-06";
 
 // {{{ default values for options
 inline constexpr int min_digest_size_bytes = 1;

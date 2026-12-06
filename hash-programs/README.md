@@ -54,7 +54,7 @@ A system-wide install into `/usr/local` does need root.  Build as yourself first
 * distinct `--custom`, `--rounds`, `--size`, `--suffix`, `--mix-rate`, and `--chunk-size` values produce distinct digests,
 * several FILE arguments, `-` among them, are hashed independently in argument order, and an unreadable one does not stop the rest,
 * the last of `--tag` and `--untagged` wins,
-* `--check` verifies both output formats and fails corrupted or malformed lines with a nonzero exit status,
+* `--check` verifies both output formats, with LF or CRLF line endings, and fails corrupted or malformed lines with a nonzero exit status,
 * file names that need quoting, such as one holding a single quote or a byte that is not valid UTF-8, round-trip through `--check` in both formats,
 * a file, checkfile, or key file whose name contains a control character is refused, and a checkfile line containing one is improperly formatted, so a crafted name cannot add a line to a checkfile,
 * out-of-range option values, a `--custom` string holding a control character, `--quiet` without `--check`, a missing file, an unrecognized option, and a key file shorter than 32 bytes are all rejected, and

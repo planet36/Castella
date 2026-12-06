@@ -19,7 +19,7 @@ FAIL=0
 # The number of assertions this script is expected to make.  Without it, a
 # run missing an assertion would still report "0 failed" and exit 0.  Update
 # this when assertions are added or removed.
-declare -r EXPECTED_ASSERTIONS=167
+declare -r EXPECTED_ASSERTIONS=171
 
 function assert_eq_cmd_str
 {
@@ -855,6 +855,25 @@ assert_eq_cmd_str_status \
     './cch --check ${CASTELLA_TMP}/cch-corrupted-line.txt 2>/dev/null' \
     "'${CASTELLA_TMP}/test-100KB.txt': OK" \
     1
+
+# A checkfile with CRLF line endings, as from a copy through Windows, verifies
+# in both formats.
+
+assert_eq_cmd_str \
+    './castella --tag ${CASTELLA_TMP}/test-100B.txt | sed "s/\$/\r/" | ./castella --check -' \
+    "'${CASTELLA_TMP}/test-100B.txt': OK"
+
+assert_eq_cmd_str \
+    './castella --untagged ${CASTELLA_TMP}/test-100B.txt | sed "s/\$/\r/" | ./castella --check -' \
+    "'${CASTELLA_TMP}/test-100B.txt': OK"
+
+assert_eq_cmd_str \
+    './cch --tag ${CASTELLA_TMP}/test-100B.txt | sed "s/\$/\r/" | ./cch --check -' \
+    "'${CASTELLA_TMP}/test-100B.txt': OK"
+
+assert_eq_cmd_str \
+    './cch --untagged ${CASTELLA_TMP}/test-100B.txt | sed "s/\$/\r/" | ./cch --check -' \
+    "'${CASTELLA_TMP}/test-100B.txt': OK"
 
 # One program's --tag lines are not another's (the program name is part of
 # the format).

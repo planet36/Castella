@@ -192,13 +192,14 @@ struct verification_totals final
 * A checkfile whose name contains a control character is refused, and counts
 * as one that could not be opened.
 *
-* Empty lines and lines starting with '#' are skipped.  A line containing a
-* control character is counted as malformed.  Every other line goes to
-* \a parse_line.  A line it rejects is counted as malformed, which fails the
-* run, and nothing else happens to it.  A line it accepts goes to \a verify_line, which
-* recomputes the digest, prints the per-file OK/FAILED result, and updates the
-* totals.  After all checkfiles, the cksum-style summary warnings are printed
-* to stderr.
+* One trailing carriage return is removed from each line, so a checkfile with
+* CRLF line endings verifies.  Then empty lines and lines starting with '#' are
+* skipped.  A line containing a control character is counted as malformed.
+* Every other line goes to \a parse_line.  A line it rejects is counted as
+* malformed, which fails the run, and nothing else happens to it.  A line it
+* accepts goes to \a verify_line, which recomputes the digest, prints the
+* per-file OK/FAILED result, and updates the totals.  After all checkfiles, the
+* cksum-style summary warnings are printed to stderr.
 *
 * \param checkfile_paths the files containing the lines to verify, where "-"
 *        means standard input
@@ -255,6 +256,12 @@ run_check_files(const std::vector<std::string>& checkfile_paths,
         std::string line;
         while (std::getline(input, line))
         {
+            // A checkfile copied through Windows ends each line in CRLF.  No
+            // digest line ends in a carriage return, since neither a file name
+            // nor a --custom string may hold one, so removing it is unambiguous.
+            if (line.ends_with('\r'))
+                line.pop_back();
+
             if (std::empty(line) || line.starts_with('#'))
                 continue;
 

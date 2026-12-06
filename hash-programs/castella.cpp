@@ -236,7 +236,8 @@ print_usage()
 
     std::println("  --custom=STRING");
     std::println("                        Specify the customization string of the Castella");
-    std::println("                        DuplexTree object.");
+    std::println("                        DuplexTree object.  It must not contain a control");
+    std::println("                        character (a byte below 0x20, or 0x7F).");
     std::println("                        (default={})",
                  quote_shell_always(default_customization_str));
 
@@ -425,6 +426,11 @@ try
             break;
 
         case OPTION_HASH_CUSTOM:
+            // A --tag line carries the string, so it must obey the digest-line
+            // rule.  The value is not echoed, since it holds the control character.
+            if (contains_control_char(optarg))
+                throw std::invalid_argument(
+                    "invalid argument: --custom: contains a control character");
             customization_str = optarg;
             break;
 

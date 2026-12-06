@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Steven Ward
 // SPDX-License-Identifier: MPL-2.0
 
-/// Helpers shared by the hash programs' digest-verification (--check) modes
+/// Helpers shared by the hash programs' digest lines and digest-verification (--check) modes
 /**
 * \file
 * \author Steven Ward
@@ -12,10 +12,14 @@
 * This header holds the format-neutral parts: constant-time digest comparison
 * and the consume-style line parsing primitives.  It also holds the
 * checkfile-driving loop, with its cksum-style accounting and exit status.
+*
+* The rule for what a digest line may contain is here too.  It applies when a
+* line is written as well as when it is read.
 */
 
 #pragma once
 
+#include <algorithm>
 #include <charconv>
 #include <cinttypes>
 #include <cstddef>
@@ -29,6 +33,25 @@
 #include <string>
 #include <string_view>
 #include <vector>
+
+/// Whether \a s contains a control character
+/**
+* A control character is a byte from 0x00 to 0x1F, or 0x7F (DEL).  No digest
+* line may contain one.  That keeps each digest line on one line of the file,
+* and it keeps terminal control sequences out of the programs' output.  Bytes
+* 0x80 and above are allowed, so a string need not be valid UTF-8.
+*
+* The ranges are tested directly because \c std::iscntrl depends on the locale.
+*/
+[[nodiscard]] constexpr bool
+contains_control_char(const std::string_view s) noexcept
+{
+    return std::ranges::any_of(s, [](const char c) noexcept
+    {
+        const auto byte = static_cast<unsigned char>(c);
+        return (byte < 0x20) || (byte == 0x7F);
+    });
+}
 
 /// Compare two byte spans of equal size with no early exit on the first difference
 /**

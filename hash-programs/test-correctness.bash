@@ -19,7 +19,7 @@ FAIL=0
 # The number of assertions this script is expected to make.  Without it, a
 # run missing an assertion would still report "0 failed" and exit 0.  Update
 # this when assertions are added or removed.
-declare -r EXPECTED_ASSERTIONS=149
+declare -r EXPECTED_ASSERTIONS=150
 
 function assert_eq_cmd_str
 {
@@ -1027,6 +1027,14 @@ assert_eq_cmd_exit_status \
 
 assert_eq_cmd_exit_status \
     './cch --mix-rate=2049 ${CASTELLA_TMP}/test-100B.txt 2>/dev/null' \
+    1
+
+# A --tag line carries the --custom string, so one holding a control character
+# is rejected before any digest is written.
+
+assert_eq_cmd_str_status \
+    './castella --custom="$(printf "a\nb")" ${CASTELLA_TMP}/test-100B.txt 2>/dev/null' \
+    '' \
     1
 
 # --quiet is only meaningful with --check.  Without --check, it is an error,

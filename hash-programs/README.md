@@ -52,7 +52,7 @@ A system-wide install into `/usr/local` does need root.  Build as yourself first
 * the last of `--tag` and `--untagged` wins,
 * `--check` verifies both output formats and fails corrupted or malformed lines with a nonzero exit status,
 * file names that need quoting, such as one holding a single quote or a byte that is not valid UTF-8, round-trip through `--check` in both formats,
-* out-of-range option values, `--quiet` without `--check`, a missing file, an unrecognized option, and a key file shorter than 32 bytes are all rejected, and
+* out-of-range option values, a `--custom` string holding a control character, `--quiet` without `--check`, a missing file, an unrecognized option, and a key file shorter than 32 bytes are all rejected, and
 * the keyed mode works: a pinned MAC value, keyed ≠ unkeyed, per-key distinctness, thread and I/O invariance, a size-16 MAC that is not a prefix of the size-32 one, and verification failing with the wrong key or no key.
 
 The input data files span several sizes (the size is in the file name) chosen to exercise boundary conditions: empty input, input smaller than one 256-byte compression block, input at the default first-mix boundary, input that is not a multiple of any internal block size, and input that is a multiple of all of them.

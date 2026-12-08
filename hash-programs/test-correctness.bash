@@ -10,8 +10,14 @@ export LC_ALL=C
 
 SCRIPT_NAME="$(basename -- "${BASH_SOURCE[0]}")"
 
-test -x castella || { printf "%q: ./castella is not executable\n" "${SCRIPT_NAME}" 1>&2; exit 1; }
-test -x cch      || { printf "%q: ./cch is not executable\n"      "${SCRIPT_NAME}" 1>&2; exit 1; }
+for prog in castella cch
+do
+    if ! test -x "$prog"
+    then
+        printf '%q: ./%s is not executable\n' "$SCRIPT_NAME" "$prog" 1>&2
+        exit 1
+    fi
+done
 
 PASS=0
 FAIL=0

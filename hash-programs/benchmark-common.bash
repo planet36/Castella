@@ -7,7 +7,11 @@ export LC_ALL=C
 
 SCRIPT_NAME="$(basename -- "${BASH_SOURCE[-1]}")"
 
-[[ "${BASH_ARGV0}" == "${BASH_SOURCE[0]}" ]] && { printf '%q: this file must be sourced within bash\n' "$SCRIPT_NAME" 1>&2; exit 1; }
+if [[ "${BASH_ARGV0}" == "${BASH_SOURCE[0]}" ]]
+then
+    printf '%q: this file must be sourced within bash\n' "$SCRIPT_NAME" 1>&2
+    exit 1
+fi
 
 FILE_SIZE=${FILE_SIZE:-500M}
 

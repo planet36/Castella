@@ -132,7 +132,7 @@ These claims were last verified against a full run of `benchmark.hash-programs.b
 
 These claims were last verified on 2026-11-14, with `castella` at its default 8 rounds:
 
-* On a 512 MiB input, single-threaded and pinned, the 64 KiB `castella` chunk size was ~2% slower than the best value in one run and ~7% slower in another, with every size from 64 KiB to 16 MiB inside the noise.  It was ~5% faster than the former 16 KiB default.
+* On a 512 MiB input, single-threaded and pinned, `castella` chunk sizes from 64 KiB to 16 MiB were all inside the noise.  The 64 KiB default was ~5% faster than the former 16 KiB default.
 
 These claims were last verified on 2026-11-01:
 

@@ -133,7 +133,8 @@ print_usage()
     std::println("                        Specify the maximum number of worker threads that hash");
     std::println("                        chunks.  0 means one thread per available hardware");
     std::println("                        thread.  The digest does not depend on the number of");
-    std::println("                        threads.  Only memory-mapped input uses them.");
+    std::println("                        threads.  Only memory-mapped input uses them, except");
+    std::println("                        with a chunk size below 2 KiB.");
     std::println("                        (default={}) (minimum=0) (maximum={})",
                  default_num_threads, compress_castella_tree::NUM_THREADS_MAX);
 

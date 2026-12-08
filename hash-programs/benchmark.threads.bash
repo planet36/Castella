@@ -6,11 +6,17 @@
 # castella and cch.  These sweeps measure how the run time responds to threads
 # in each mode.
 
-test -x castella || exit
-test -x cch || exit
-
 # shellcheck disable=SC1091
 source ./benchmark-common.bash
+
+for prog in castella cch
+do
+    if ! test -x "$prog"
+    then
+        printf '%q: ./%s is not executable\n' "$SCRIPT_NAME" "$prog" 1>&2
+        exit 1
+    fi
+done
 
 # Powers of 2 up to nproc, then nproc itself, so the hardware ceiling is
 # always measured.

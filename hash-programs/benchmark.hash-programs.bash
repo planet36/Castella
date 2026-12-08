@@ -2,21 +2,27 @@
 # SPDX-FileCopyrightText: Steven Ward
 # SPDX-License-Identifier: MPL-2.0
 
-test -x castella || exit
-test -x cch || exit
+# shellcheck disable=SC1091
+source ./benchmark-common.bash
+
+for prog in castella cch
+do
+    if ! test -x "$prog"
+    then
+        printf '%q: ./%s is not executable\n' "$SCRIPT_NAME" "$prog" 1>&2
+        exit 1
+    fi
+done
 
 # hyperfine stops at a program it cannot start, losing every row timed so far.
 for prog in hyperfine gawk column cksum uu-cksum openssl b3sum xxhsum
 do
     if ! command -v "$prog" > /dev/null
     then
-        printf '%q: %q is not in PATH\n' "${0##*/}" "$prog" 1>&2
+        printf '%q: %q is not in PATH\n' "$SCRIPT_NAME" "$prog" 1>&2
         exit 1
     fi
 done
-
-# shellcheck disable=SC1091
-source ./benchmark-common.bash
 
 # The single-threaded rows are prefixed with ${PIN} to reduce scheduler noise.
 # The multithreaded rows stay unpinned.

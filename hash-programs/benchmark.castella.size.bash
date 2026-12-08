@@ -2,10 +2,14 @@
 # SPDX-FileCopyrightText: Steven Ward
 # SPDX-License-Identifier: MPL-2.0
 
-test -x castella || exit
-
 # shellcheck disable=SC1091
 source ./benchmark-common.bash
+
+if ! test -x castella
+then
+    printf '%q: ./castella is not executable\n' "$SCRIPT_NAME" 1>&2
+    exit 1
+fi
 
 # Vary --size.
 CSV="${OUTPUT_DIR}/benchmark.castella.size.${DATETIME}.csv"

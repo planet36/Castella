@@ -2,10 +2,14 @@
 # SPDX-FileCopyrightText: Steven Ward
 # SPDX-License-Identifier: MPL-2.0
 
-test -x cch || exit
-
 # shellcheck disable=SC1091
 source ./benchmark-common.bash
+
+if ! test -x cch
+then
+    printf '%q: ./cch is not executable\n' "$SCRIPT_NAME" 1>&2
+    exit 1
+fi
 
 # Vary --mix-rate
 #

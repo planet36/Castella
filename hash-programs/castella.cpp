@@ -422,8 +422,8 @@ try
 
         case OPTION_HASH_CHUNK_SIZE:
             chunk_size = parse_option_int(optarg, Castella::DuplexTree::CHUNK_SIZE_MIN,
-                                           Castella::DuplexTree::CHUNK_SIZE_MAX,
-                                           "--chunk-size");
+                                          Castella::DuplexTree::CHUNK_SIZE_MAX,
+                                          "--chunk-size");
             break;
 
         case OPTION_HASH_CUSTOM:

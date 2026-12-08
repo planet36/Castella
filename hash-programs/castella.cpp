@@ -248,11 +248,7 @@ print_usage()
                  key_size_min);
     std::println("                        smaller of {} bytes and the chunk size minus 10.  The",
                  key_size_max);
-    std::println("                        KMAC structure is followed at tree scale.  The function");
-    std::println("                        name becomes {}, the key is bytepadded to",
-                 quote_shell_always(mac_function_name));
-    std::println("                        one tree chunk and absorbed ahead of FILE, and the");
-    std::println("                        right-encoded output size is absorbed last, so MACs of");
+    std::println("                        MAC follows the KMAC structure at tree scale, so MACs of");
     std::println("                        different sizes are unrelated.  The key never appears in");
     std::println("                        the output.  See --check.");
 

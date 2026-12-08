@@ -5,6 +5,16 @@
 test -x castella || exit
 test -x cch || exit
 
+# hyperfine stops at a program it cannot start, losing every row timed so far.
+for prog in hyperfine gawk column cksum uu-cksum openssl b3sum xxhsum
+do
+    if ! command -v "$prog" > /dev/null
+    then
+        printf '%q: %q is not in PATH\n' "${0##*/}" "$prog" 1>&2
+        exit 1
+    fi
+done
+
 # shellcheck disable=SC1091
 source ./benchmark-common.bash
 

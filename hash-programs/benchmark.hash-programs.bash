@@ -42,7 +42,7 @@ done
 # To get the xxhsum hash types, process by hand the contents of
 # `man xxhsum` ("-HHASHTYPE").
 
-# Takes about 11:00
+# Takes about 8:15
 CSV="${OUTPUT_DIR}/benchmark.all.${DATETIME}.csv"
 time hyperfine --metrics=time_wall_clock:ms --style=color --warmup=1 \
     --export-csv "$CSV" \
@@ -134,83 +134,83 @@ printf '\nExported results: %q\n' "$CSV"
 :<<EOT
 
 command                                                                               median
-./cch --chunk-size=131072 --mix-rate=0 /tmp/tmp.PRxbqJt4JO/test.txt                   12.916 ms
-./cch /tmp/tmp.PRxbqJt4JO/test.txt                                                    13.227 ms
-./castella --chunk-size=131072 --rounds=3 /tmp/tmp.PRxbqJt4JO/test.txt                19.081 ms
-b3sum --tag /tmp/tmp.PRxbqJt4JO/test.txt                                              26.622 ms
-./castella --size=32 /tmp/tmp.PRxbqJt4JO/test.txt                                     34.120 ms
-taskset -c 0 ./cch --num-threads=1      /tmp/tmp.PRxbqJt4JO/test.txt                  34.783 ms
-./castella --size=48 /tmp/tmp.PRxbqJt4JO/test.txt                                     40.228 ms
-taskset -c 0 xxhsum --tag -H3 /tmp/tmp.PRxbqJt4JO/test.txt                            40.583 ms
-taskset -c 0 xxhsum --tag -H2 /tmp/tmp.PRxbqJt4JO/test.txt                            41.703 ms
-taskset -c 0 cksum --algorithm crc32b            /tmp/tmp.PRxbqJt4JO/test.txt         45.492 ms
-taskset -c 0 uu-cksum --algorithm crc32b                /tmp/tmp.PRxbqJt4JO/test.txt  45.756 ms
-taskset -c 0 uu-cksum --algorithm crc                   /tmp/tmp.PRxbqJt4JO/test.txt  45.884 ms
-taskset -c 0 cksum --algorithm crc               /tmp/tmp.PRxbqJt4JO/test.txt         45.930 ms
-./castella --size=64 /tmp/tmp.PRxbqJt4JO/test.txt                                     47.746 ms
-taskset -c 0 cksum --algorithm sysv              /tmp/tmp.PRxbqJt4JO/test.txt         55.572 ms
-taskset -c 0 xxhsum --tag -H1 /tmp/tmp.PRxbqJt4JO/test.txt                            59.974 ms
-taskset -c 0 uu-cksum --algorithm sysv                  /tmp/tmp.PRxbqJt4JO/test.txt  61.552 ms
-taskset -c 0 b3sum --tag --num-threads=1 /tmp/tmp.PRxbqJt4JO/test.txt                 121.942 ms
-taskset -c 0 b3sum --tag --no-mmap       /tmp/tmp.PRxbqJt4JO/test.txt                 127.516 ms
-taskset -c 0 uu-cksum --algorithm blake3                /tmp/tmp.PRxbqJt4JO/test.txt  128.619 ms
-taskset -c 0 xxhsum --tag -H0 /tmp/tmp.PRxbqJt4JO/test.txt                            145.559 ms
-taskset -c 0 ./castella --num-threads=1 /tmp/tmp.PRxbqJt4JO/test.txt                  173.950 ms
-taskset -c 0 uu-cksum --algorithm sha1                  /tmp/tmp.PRxbqJt4JO/test.txt  222.282 ms
-taskset -c 0 cksum --algorithm sha1              /tmp/tmp.PRxbqJt4JO/test.txt         225.194 ms
-taskset -c 0 openssl dgst -SHA1                         /tmp/tmp.PRxbqJt4JO/test.txt  231.034 ms
-taskset -c 0 uu-cksum --algorithm bsd                   /tmp/tmp.PRxbqJt4JO/test.txt  234.243 ms
-taskset -c 0 uu-cksum --algorithm sha2 --length 224     /tmp/tmp.PRxbqJt4JO/test.txt  243.971 ms
-taskset -c 0 uu-cksum --algorithm sha2 --length 256     /tmp/tmp.PRxbqJt4JO/test.txt  244.376 ms
-taskset -c 0 cksum --algorithm sha2 --length 224 /tmp/tmp.PRxbqJt4JO/test.txt         246.873 ms
-taskset -c 0 cksum --algorithm sha2 --length 256 /tmp/tmp.PRxbqJt4JO/test.txt         248.515 ms
-taskset -c 0 openssl dgst -SHA2-224                     /tmp/tmp.PRxbqJt4JO/test.txt  249.298 ms
-taskset -c 0 openssl dgst -SHA2-256/192                 /tmp/tmp.PRxbqJt4JO/test.txt  251.689 ms
-taskset -c 0 openssl dgst -SHA2-256                     /tmp/tmp.PRxbqJt4JO/test.txt  252.709 ms
-taskset -c 0 uu-cksum --algorithm blake2b               /tmp/tmp.PRxbqJt4JO/test.txt  345.225 ms
-taskset -c 0 openssl dgst -BLAKE2B-512                  /tmp/tmp.PRxbqJt4JO/test.txt  441.345 ms
-taskset -c 0 cksum --algorithm blake2b           /tmp/tmp.PRxbqJt4JO/test.txt         452.975 ms
-taskset -c 0 uu-cksum --algorithm md5                   /tmp/tmp.PRxbqJt4JO/test.txt  490.522 ms
-taskset -c 0 openssl dgst -MD5                          /tmp/tmp.PRxbqJt4JO/test.txt  492.171 ms
-taskset -c 0 cksum --algorithm md5               /tmp/tmp.PRxbqJt4JO/test.txt         492.765 ms
-taskset -c 0 openssl dgst -SHA2-512/224                 /tmp/tmp.PRxbqJt4JO/test.txt  525.324 ms
-taskset -c 0 openssl dgst -SHA2-512/256                 /tmp/tmp.PRxbqJt4JO/test.txt  531.762 ms
-taskset -c 0 uu-cksum --algorithm sha2 --length 512     /tmp/tmp.PRxbqJt4JO/test.txt  532.183 ms
-taskset -c 0 uu-cksum --algorithm sha2 --length 384     /tmp/tmp.PRxbqJt4JO/test.txt  532.693 ms
-taskset -c 0 openssl dgst -SHA2-512                     /tmp/tmp.PRxbqJt4JO/test.txt  534.264 ms
-taskset -c 0 openssl dgst -SHA2-384                     /tmp/tmp.PRxbqJt4JO/test.txt  537.023 ms
-taskset -c 0 cksum --algorithm sha2 --length 384 /tmp/tmp.PRxbqJt4JO/test.txt         541.440 ms
-taskset -c 0 cksum --algorithm sha2 --length 512 /tmp/tmp.PRxbqJt4JO/test.txt         544.765 ms
-taskset -c 0 cksum --algorithm bsd               /tmp/tmp.PRxbqJt4JO/test.txt         565.547 ms
-taskset -c 0 openssl dgst -SHAKE-128 -xoflen 32         /tmp/tmp.PRxbqJt4JO/test.txt  639.144 ms
-taskset -c 0 openssl dgst -CSHAKE-KECCAK-128 -xoflen 32 /tmp/tmp.PRxbqJt4JO/test.txt  647.458 ms
-taskset -c 0 openssl dgst -CSHAKE-128 -xoflen 32        /tmp/tmp.PRxbqJt4JO/test.txt  651.004 ms
-taskset -c 0 openssl dgst -BLAKE2S-256                  /tmp/tmp.PRxbqJt4JO/test.txt  676.913 ms
-taskset -c 0 openssl dgst -MD5-SHA1                     /tmp/tmp.PRxbqJt4JO/test.txt  685.596 ms
-taskset -c 0 openssl dgst -SHA3-224                     /tmp/tmp.PRxbqJt4JO/test.txt  741.379 ms
-taskset -c 0 openssl dgst -KECCAK-224                   /tmp/tmp.PRxbqJt4JO/test.txt  745.239 ms
-taskset -c 0 cksum --algorithm sha3 --length 224 /tmp/tmp.PRxbqJt4JO/test.txt         769.572 ms
-taskset -c 0 uu-cksum --algorithm shake128 --length 256 /tmp/tmp.PRxbqJt4JO/test.txt  775.051 ms
-taskset -c 0 openssl dgst -SHAKE-256 -xoflen 64         /tmp/tmp.PRxbqJt4JO/test.txt  777.864 ms
-taskset -c 0 cksum --algorithm sha3 --length 256 /tmp/tmp.PRxbqJt4JO/test.txt         782.104 ms
-taskset -c 0 openssl dgst -CSHAKE-KECCAK-256 -xoflen 64 /tmp/tmp.PRxbqJt4JO/test.txt  782.773 ms
-taskset -c 0 openssl dgst -SHA3-256                     /tmp/tmp.PRxbqJt4JO/test.txt  787.002 ms
-taskset -c 0 openssl dgst -CSHAKE-256 -xoflen 64        /tmp/tmp.PRxbqJt4JO/test.txt  790.729 ms
-taskset -c 0 openssl dgst -KECCAK-256                   /tmp/tmp.PRxbqJt4JO/test.txt  796.471 ms
-taskset -c 0 uu-cksum --algorithm sha3 --length 224     /tmp/tmp.PRxbqJt4JO/test.txt  879.838 ms
-taskset -c 0 uu-cksum --algorithm sha3 --length 256     /tmp/tmp.PRxbqJt4JO/test.txt  941.778 ms
-taskset -c 0 uu-cksum --algorithm shake256 --length 512 /tmp/tmp.PRxbqJt4JO/test.txt  946.876 ms
-taskset -c 0 uu-cksum --algorithm sm3                   /tmp/tmp.PRxbqJt4JO/test.txt  995.697 ms
-taskset -c 0 openssl dgst -SHA3-384                     /tmp/tmp.PRxbqJt4JO/test.txt  1001.210 ms
-taskset -c 0 openssl dgst -KECCAK-384                   /tmp/tmp.PRxbqJt4JO/test.txt  1013.725 ms
-taskset -c 0 cksum --algorithm sha3 --length 384 /tmp/tmp.PRxbqJt4JO/test.txt         1016.712 ms
-taskset -c 0 openssl dgst -SM3                          /tmp/tmp.PRxbqJt4JO/test.txt  1055.043 ms
-taskset -c 0 cksum --algorithm sm3               /tmp/tmp.PRxbqJt4JO/test.txt         1103.131 ms
-taskset -c 0 openssl dgst -RIPEMD-160                   /tmp/tmp.PRxbqJt4JO/test.txt  1197.666 ms
-taskset -c 0 uu-cksum --algorithm sha3 --length 384     /tmp/tmp.PRxbqJt4JO/test.txt  1219.074 ms
-taskset -c 0 openssl dgst -SHA3-512                     /tmp/tmp.PRxbqJt4JO/test.txt  1415.607 ms
-taskset -c 0 openssl dgst -KECCAK-512                   /tmp/tmp.PRxbqJt4JO/test.txt  1416.166 ms
-taskset -c 0 cksum --algorithm sha3 --length 512 /tmp/tmp.PRxbqJt4JO/test.txt         1457.985 ms
-taskset -c 0 uu-cksum --algorithm sha3 --length 512     /tmp/tmp.PRxbqJt4JO/test.txt  1749.135 ms
+./cch --chunk-size=131072 --mix-rate=0 /tmp/tmp.pyJV19TJZ4/test.txt                   13.251 ms
+./cch /tmp/tmp.pyJV19TJZ4/test.txt                                                    14.112 ms
+./castella --chunk-size=131072 --rounds=3 /tmp/tmp.pyJV19TJZ4/test.txt                19.312 ms
+b3sum --tag /tmp/tmp.pyJV19TJZ4/test.txt                                              27.347 ms
+./castella --size=32 /tmp/tmp.pyJV19TJZ4/test.txt                                     34.459 ms
+taskset -c 0 ./cch --num-threads=1      /tmp/tmp.pyJV19TJZ4/test.txt                  35.562 ms
+./castella --size=48 /tmp/tmp.pyJV19TJZ4/test.txt                                     40.495 ms
+taskset -c 0 xxhsum --tag -H2 /tmp/tmp.pyJV19TJZ4/test.txt                            40.707 ms
+taskset -c 0 xxhsum --tag -H3 /tmp/tmp.pyJV19TJZ4/test.txt                            41.730 ms
+taskset -c 0 uu-cksum --algorithm crc32b                /tmp/tmp.pyJV19TJZ4/test.txt  46.518 ms
+taskset -c 0 uu-cksum --algorithm crc                   /tmp/tmp.pyJV19TJZ4/test.txt  46.616 ms
+taskset -c 0 cksum --algorithm crc               /tmp/tmp.pyJV19TJZ4/test.txt         47.175 ms
+taskset -c 0 cksum --algorithm crc32b            /tmp/tmp.pyJV19TJZ4/test.txt         47.561 ms
+./castella --size=64 /tmp/tmp.pyJV19TJZ4/test.txt                                     48.008 ms
+taskset -c 0 cksum --algorithm sysv              /tmp/tmp.pyJV19TJZ4/test.txt         56.311 ms
+taskset -c 0 xxhsum --tag -H1 /tmp/tmp.pyJV19TJZ4/test.txt                            60.267 ms
+taskset -c 0 uu-cksum --algorithm sysv                  /tmp/tmp.pyJV19TJZ4/test.txt  60.584 ms
+taskset -c 0 b3sum --tag --num-threads=1 /tmp/tmp.pyJV19TJZ4/test.txt                 124.582 ms
+taskset -c 0 uu-cksum --algorithm blake3                /tmp/tmp.pyJV19TJZ4/test.txt  129.668 ms
+taskset -c 0 b3sum --tag --no-mmap       /tmp/tmp.pyJV19TJZ4/test.txt                 129.782 ms
+taskset -c 0 xxhsum --tag -H0 /tmp/tmp.pyJV19TJZ4/test.txt                            146.475 ms
+taskset -c 0 ./castella --num-threads=1 /tmp/tmp.pyJV19TJZ4/test.txt                  171.092 ms
+taskset -c 0 uu-cksum --algorithm sha1                  /tmp/tmp.pyJV19TJZ4/test.txt  221.120 ms
+taskset -c 0 cksum --algorithm sha1              /tmp/tmp.pyJV19TJZ4/test.txt         225.806 ms
+taskset -c 0 openssl dgst -SHA1                         /tmp/tmp.pyJV19TJZ4/test.txt  231.911 ms
+taskset -c 0 uu-cksum --algorithm bsd                   /tmp/tmp.pyJV19TJZ4/test.txt  232.778 ms
+taskset -c 0 cksum --algorithm sha2 --length 256 /tmp/tmp.pyJV19TJZ4/test.txt         244.703 ms
+taskset -c 0 uu-cksum --algorithm sha2 --length 224     /tmp/tmp.pyJV19TJZ4/test.txt  244.941 ms
+taskset -c 0 uu-cksum --algorithm sha2 --length 256     /tmp/tmp.pyJV19TJZ4/test.txt  245.901 ms
+taskset -c 0 cksum --algorithm sha2 --length 224 /tmp/tmp.pyJV19TJZ4/test.txt         248.685 ms
+taskset -c 0 openssl dgst -SHA2-256/192                 /tmp/tmp.pyJV19TJZ4/test.txt  254.625 ms
+taskset -c 0 openssl dgst -SHA2-224                     /tmp/tmp.pyJV19TJZ4/test.txt  256.093 ms
+taskset -c 0 openssl dgst -SHA2-256                     /tmp/tmp.pyJV19TJZ4/test.txt  256.249 ms
+taskset -c 0 uu-cksum --algorithm blake2b               /tmp/tmp.pyJV19TJZ4/test.txt  344.455 ms
+taskset -c 0 openssl dgst -BLAKE2B-512                  /tmp/tmp.pyJV19TJZ4/test.txt  439.824 ms
+taskset -c 0 cksum --algorithm blake2b           /tmp/tmp.pyJV19TJZ4/test.txt         444.213 ms
+taskset -c 0 uu-cksum --algorithm md5                   /tmp/tmp.pyJV19TJZ4/test.txt  487.381 ms
+taskset -c 0 cksum --algorithm md5               /tmp/tmp.pyJV19TJZ4/test.txt         490.989 ms
+taskset -c 0 openssl dgst -MD5                          /tmp/tmp.pyJV19TJZ4/test.txt  497.143 ms
+taskset -c 0 uu-cksum --algorithm sha2 --length 512     /tmp/tmp.pyJV19TJZ4/test.txt  522.417 ms
+taskset -c 0 uu-cksum --algorithm sha2 --length 384     /tmp/tmp.pyJV19TJZ4/test.txt  523.929 ms
+taskset -c 0 openssl dgst -SHA2-384                     /tmp/tmp.pyJV19TJZ4/test.txt  526.762 ms
+taskset -c 0 openssl dgst -SHA2-512                     /tmp/tmp.pyJV19TJZ4/test.txt  528.646 ms
+taskset -c 0 openssl dgst -SHA2-512/256                 /tmp/tmp.pyJV19TJZ4/test.txt  532.827 ms
+taskset -c 0 openssl dgst -SHA2-512/224                 /tmp/tmp.pyJV19TJZ4/test.txt  533.516 ms
+taskset -c 0 cksum --algorithm sha2 --length 384 /tmp/tmp.pyJV19TJZ4/test.txt         541.454 ms
+taskset -c 0 cksum --algorithm sha2 --length 512 /tmp/tmp.pyJV19TJZ4/test.txt         544.397 ms
+taskset -c 0 cksum --algorithm bsd               /tmp/tmp.pyJV19TJZ4/test.txt         558.798 ms
+taskset -c 0 openssl dgst -SHAKE-128 -xoflen 32         /tmp/tmp.pyJV19TJZ4/test.txt  635.073 ms
+taskset -c 0 openssl dgst -CSHAKE-KECCAK-128 -xoflen 32 /tmp/tmp.pyJV19TJZ4/test.txt  654.500 ms
+taskset -c 0 openssl dgst -CSHAKE-128 -xoflen 32        /tmp/tmp.pyJV19TJZ4/test.txt  661.614 ms
+taskset -c 0 openssl dgst -BLAKE2S-256                  /tmp/tmp.pyJV19TJZ4/test.txt  676.099 ms
+taskset -c 0 openssl dgst -MD5-SHA1                     /tmp/tmp.pyJV19TJZ4/test.txt  686.210 ms
+taskset -c 0 openssl dgst -SHA3-224                     /tmp/tmp.pyJV19TJZ4/test.txt  729.928 ms
+taskset -c 0 openssl dgst -KECCAK-224                   /tmp/tmp.pyJV19TJZ4/test.txt  743.421 ms
+taskset -c 0 uu-cksum --algorithm shake128 --length 256 /tmp/tmp.pyJV19TJZ4/test.txt  747.428 ms
+taskset -c 0 cksum --algorithm sha3 --length 224 /tmp/tmp.pyJV19TJZ4/test.txt         753.654 ms
+taskset -c 0 openssl dgst -SHA3-256                     /tmp/tmp.pyJV19TJZ4/test.txt  771.854 ms
+taskset -c 0 openssl dgst -CSHAKE-KECCAK-256 -xoflen 64 /tmp/tmp.pyJV19TJZ4/test.txt  776.622 ms
+taskset -c 0 openssl dgst -KECCAK-256                   /tmp/tmp.pyJV19TJZ4/test.txt  784.229 ms
+taskset -c 0 openssl dgst -SHAKE-256 -xoflen 64         /tmp/tmp.pyJV19TJZ4/test.txt  785.654 ms
+taskset -c 0 openssl dgst -CSHAKE-256 -xoflen 64        /tmp/tmp.pyJV19TJZ4/test.txt  785.831 ms
+taskset -c 0 cksum --algorithm sha3 --length 256 /tmp/tmp.pyJV19TJZ4/test.txt         794.259 ms
+taskset -c 0 uu-cksum --algorithm sha3 --length 224     /tmp/tmp.pyJV19TJZ4/test.txt  888.443 ms
+taskset -c 0 uu-cksum --algorithm shake256 --length 512 /tmp/tmp.pyJV19TJZ4/test.txt  928.834 ms
+taskset -c 0 uu-cksum --algorithm sha3 --length 256     /tmp/tmp.pyJV19TJZ4/test.txt  945.537 ms
+taskset -c 0 uu-cksum --algorithm sm3                   /tmp/tmp.pyJV19TJZ4/test.txt  971.710 ms
+taskset -c 0 openssl dgst -KECCAK-384                   /tmp/tmp.pyJV19TJZ4/test.txt  998.670 ms
+taskset -c 0 openssl dgst -SHA3-384                     /tmp/tmp.pyJV19TJZ4/test.txt  1008.559 ms
+taskset -c 0 cksum --algorithm sha3 --length 384 /tmp/tmp.pyJV19TJZ4/test.txt         1050.132 ms
+taskset -c 0 openssl dgst -SM3                          /tmp/tmp.pyJV19TJZ4/test.txt  1052.056 ms
+taskset -c 0 cksum --algorithm sm3               /tmp/tmp.pyJV19TJZ4/test.txt         1089.925 ms
+taskset -c 0 uu-cksum --algorithm sha3 --length 384     /tmp/tmp.pyJV19TJZ4/test.txt  1194.139 ms
+taskset -c 0 openssl dgst -RIPEMD-160                   /tmp/tmp.pyJV19TJZ4/test.txt  1264.651 ms
+taskset -c 0 openssl dgst -KECCAK-512                   /tmp/tmp.pyJV19TJZ4/test.txt  1413.373 ms
+taskset -c 0 openssl dgst -SHA3-512                     /tmp/tmp.pyJV19TJZ4/test.txt  1438.362 ms
+taskset -c 0 cksum --algorithm sha3 --length 512 /tmp/tmp.pyJV19TJZ4/test.txt         1458.881 ms
+taskset -c 0 uu-cksum --algorithm sha3 --length 512     /tmp/tmp.pyJV19TJZ4/test.txt  1728.938 ms
 
 EOT

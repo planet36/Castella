@@ -38,7 +38,7 @@ source ./benchmark-common.bash
 
 # Takes about 11:00
 CSV="${OUTPUT_DIR}/benchmark.all.${DATETIME}.csv"
-time hyperfine --metrics=time_wall_clock:ms --style=color --warmup=5 \
+time hyperfine --metrics=time_wall_clock:ms --style=color --warmup=1 \
     --export-csv "$CSV" \
     --ignore-failure \
 "${PIN}cksum --algorithm blake2b           ${CASTELLA_TMP}/test.txt" \

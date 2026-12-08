@@ -5,11 +5,15 @@
 # shellcheck disable=SC1091
 source ./benchmark-common.bash
 
-if ! test -x cch
-then
-    printf '%q: ./cch is not executable\n' "$SCRIPT_NAME" 1>&2
-    exit 1
-fi
+# shellcheck disable=SC2043
+for prog in cch
+do
+    if ! test -x "$prog"
+    then
+        printf '%q: ./%s is not executable\n' "$SCRIPT_NAME" "$prog" 1>&2
+        exit 1
+    fi
+done
 
 # 2**10 = 1024
 # 2**11 = 2048

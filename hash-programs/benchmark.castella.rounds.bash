@@ -6,11 +6,11 @@
 source ./benchmark-common.bash
 
 # shellcheck disable=SC2043
-for prog in castella
+for prog in ./castella
 do
     if ! test -x "$prog"
     then
-        printf '%q: ./%s is not executable\n' "$SCRIPT_NAME" "$prog" 1>&2
+        printf '%q: %q is not executable\n' "$SCRIPT_NAME" "$prog" 1>&2
         exit 1
     fi
 done

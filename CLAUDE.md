@@ -10,23 +10,13 @@ Keep the spec, the KAT file, and the conformance script in agreement whenever th
 
 ## Build Commands
 
-A top-level Makefile recurses into the subdirectories.  Each subdirectory also has its own Makefile with the same `all`/`clean`/`lint` targets, and the four with tests to run (`tests`, `examples`, `hash-programs`, `research`) add `test`, so one directory can be worked on in isolation (`make -C tests test`).  `http-prng-service` has no tests and so no `test` target.  `hash-programs` alone adds three more.  `man` regenerates `castella.1` and `cch.1` with help2man, and `install` and `uninstall` copy both programs and both pages under `PREFIX` (default `/usr/local`, honoring `DESTDIR`) and remove them.  The top-level Makefile recurses into none of the three, so run them as `make -C hash-programs man` and so on.
+Each subdirectory's Makefile also works alone (`make -C tests test`).  The top-level Makefile does not recurse into `hash-programs`'s `man`, `install`, and `uninstall`, so run them as `make -C hash-programs man` and so on.
 
 ```bash
 # Build examples, hash-programs, and tests (any root *.cpp scratch files too)
 make
 
-# Build and run every test suite, by delegating to each subdirectory's own `test`
-# target in turn: tests (tests, kat, `kat --generate | diff - KAT.txt`,
-# equivalence-tests, permute-equivalence, and duplex-diff-fuzz.py), examples,
-# hash-programs (test-correctness.bash), and research (spec-conformance.py,
-# trail-model-crossvalidate.py, and permute-invariant-subspaces.py --self-test).
-# The two recipes that run Python need python3.
-#
-# research's `test` deliberately does NOT depend on its `all`.  The benchmarks
-# there link google-benchmark, which is why research is in EXTRA_SUBDIRS, but its
-# three scripts are pure Python.  Adding the prerequisite for symmetry would
-# make `make test` require google-benchmark everywhere.
+# Build and run every test suite (the Python recipes need python3)
 make test
 
 # Additionally build research (requires google-benchmark) and
@@ -52,28 +42,18 @@ make lint
 make clean
 ```
 
-Compiler flags and the install paths come from the shared `config.mk`, included by every Makefile.
-
 UBSan recovers by default, printing a diagnostic and still exiting 0.  Set `UBSAN_OPTIONS=halt_on_error=1` when a sanitizer finding should fail the run.
 
 ## Architecture
 
 ### Core Library (`castella-duplex.hpp`)
 
-Users include `castella-duplex.hpp`, which pulls in `castella-permute.hpp`.  The library rests on five key elements:
-
-- **State.**  The state is a 256-byte array of `B=16` blocks, where each block is a 16-byte `uint8x16_t` (x86 `__m128i` or ARM `uint8x16_t`).
-- **Capacity/Rate split.**  `capacity_blocks` (C) sets the inner state size, and rate R = B − C blocks form the outer (absorb/squeeze) state.
-- **Permutation.**  Each round applies 3 AES rounds to every block, with each block in each AES round using a distinct round constant as its AES round key, then transposes the 16×16 byte matrix.
-- **Round constants.**  They are generated at compile time by a 128-bit Galois LFSR (GCM reduction polynomial) seeded with "expand 16-byte c", one constant per (permutation round, AES round, block).  A reduced-round permutation uses the **last** `num_rounds` rounds' constants, as in Keccak-p.  With the first `num_rounds`, `permute(x, n2)` would be a fixed public function of `permute(x, n1)` for every `n1 < n2`.  Do not "simplify" this to the first N.  It changes every digest, and it is what keeps the reduced-round instances in `CHALLENGES.md` independent targets.
-- **Padding.**  The pad10\*1 rule is applied before every `squeeze_bytes()` or `squeeze_to()` call.
+**Round constants.**  They are generated at compile time by a 128-bit Galois LFSR (GCM reduction polynomial) seeded with "expand 16-byte c", one constant per (permutation round, AES round, block).  A reduced-round permutation uses the **last** `num_rounds` rounds' constants, as in Keccak-p.  With the first `num_rounds`, `permute(x, n2)` would be a fixed public function of `permute(x, n1)` for every `n1 < n2`.  Do not "simplify" this to the first N.  It changes every digest, and it is what keeps the reduced-round instances in `CHALLENGES.md` independent targets.
 
 ### `Castella::HashTree` (`castella-hash-tree.hpp`) and its two instantiations
 
 `HashTree` is a generic KangarooTwelve-style two-level tree hash, built for multicore hashing.  `add()` after finalization throws.
 
-- **Policy contract.**  `HashTree<NodePolicy, Derived>` is a CRTP base holding ALL tree machinery.  A `tree_node_policy` supplies `make_node()`, `cv_len(node)`, `extract_cv(node, cv_dst)`, and a `USE_STREAMING_POOL` flag.  The node needs only `add(std::span<const std::byte>)`, because the tree performs the SP 800-185 integer encodings itself.
-- **Structure.**  Input is split into `CHUNK_SIZE` chunks.  Chunk 0 is absorbed directly by the final node, and later chunks are hashed by independent leaf nodes to `CV_LEN` CVs, absorbed in index order, followed by a right-encoded CV count.  A role prefix (role byte, chunk size, and CV length, with leaves also absorbing their chunk index) domain-separates the final node, the leaves, and the plain node hash.
 - **Determinism.**  The digest depends on the tree geometry, node parameters, and input only, NEVER on `num_threads` or `add()` call granularity.  All paths produce the identical digest.
 - **Two parallel paths.**  Large single `add()` calls use transient statically-partitioned workers (the zero-copy batch path).  Small or streamed `add()` calls feed a lazily started persistent worker pool through a fixed slot ring, but only when the policy's `USE_STREAMING_POOL` is true.  The pool has `NUM_POOL_THREADS` workers, which is `NUM_THREADS` except that `num_threads=0` stops at 3 with pairing or 4 without.  The ring has twice that many preallocated slots (4× with pairing, below) drained oldest-first, the steady state allocates nothing, and the ring size is the backpressure bound.  Tiny inputs stay inline.
 
@@ -104,15 +84,15 @@ The two instantiations are thin wrappers, each a policy, a constructor, and dige
 ### Subprojects
 
 - **`include/`** holds the header-only library and its shared helpers.  It is the sole `-I` root (`config.mk`), so every subproject includes these by bare filename, which is why headers can move within `include/` without touching most `#include` lines.
-  - *Not here.*  Headers used only by the hash programs live in `hash-programs/`.  They are `check_utils.hpp`, `fd-utils.h`, `file_input.hpp` (opening a file and feeding it to any hash object, by `read()` loop or mmap, while what each program does with the bytes stays in that program), `fnv.hpp`, `locked_allocator.hpp` (page-aligned, `mlock`ed, wiped storage for the `--key-file` key, over `page-utils.hpp`), `mmap_sigbus_guard.hpp` (a SIGBUS guard that turns a concurrent truncation of an mmap'd file into a clean error instead of a crash), `page-utils.hpp`, and `unique_fd.hpp`.
+  - *Not here.*  Headers used only by the hash programs live in `hash-programs/`.
 - **`examples/`** holds usage demonstrations that are also a real test suite: hash (cSHAKE-like), MAC (KMAC/KMACXOF-like), TupleHash(XOF)-like, and ParallelHash(XOF)-like usage, checked against hardcoded expected outputs.
-  - *Checks.*  `make test` runs it.  The 31 expectations go through `check()`/`check_hex()`, which tally instead of terminating, so one run reports every mismatch with its file, line, and the expected/actual digests.  It ends with `N passed, M failed` and exits nonzero on either failure.  It also compares the total against `EXPECTED_CHECKS`, so a deleted example cannot pass quietly, as with `EXPECTED_KATS` in `tests/kat.cpp`.
+  - *Checks.*  `EXPECTED_CHECKS` pins the total, so a deleted example cannot pass quietly, as with `EXPECTED_KATS` in `tests/kat.cpp`.  Update it when adding or removing a check.
   - *Preamble.*  **Do not remove the `#define DEBUG 1` / `#undef NDEBUG` preamble at the top of `examples.cpp`.**  It is not there for this file's own checks, which do not use `assert`.  It arms the library's internal assertions, which `include/*.hpp` gate on `#if defined(DEBUG)`.  This translation unit has dozens of assertion sites with the preamble, and none at all without it, since a release build defines no `DEBUG`.  The same preamble appears in several of the `research/*.cpp` for the same reason (`grep -l '#define DEBUG 1' research/*.cpp`).
 - **`tests/`** holds the test programs.  `tests/README.md` describes each one, and `KAT.txt` is regenerated only when the digests deliberately change.
 - **`research/`** holds standalone programs, and the evidence behind the design parameters and the security claims.
   - *Dependencies.*  The solver-backed tools need what `make` does not install (a virtual environment for PuLP, and z3).
   - *Documents.*  `research/README.md` holds the program inventory and every result table.  `VERIFYING-CLAIMS.md` maps each `SPEC.md` security claim to the evidence supporting it and to the output that evidence must produce.  `RE-DERIVATION-RUNBOOK.md` holds the commands behind both, is the standing procedure for re-deriving those figures, and names the documents a refreshed figure has to be swept into.
-- **`http-prng-service/`** is an HTTP server (using cpp-httplib) exposing a PRNG endpoint.  It periodically reseeds from the OS (`getentropy`).  `config.h` controls capacity, rounds, and reseed parameters.
+- **`http-prng-service/`** is an HTTP server (using cpp-httplib) exposing a PRNG endpoint.
 - **`hash-programs/`** holds the command-line hash utilities `castella` (DuplexTree) and `cch` (compress_castella_tree).  `hash-programs/README.md` and `--help` document the options.  Each program's `format_tag_params` names the digest-relevant ones.  `--size` and `castella --key-file` are digest-relevant too, though a digest line carries neither.  `--num-threads` and the I/O mode never are.  Rerun `test-correctness.bash` after any digest-relevant change.  `EXPECTED_ASSERTIONS` pins its total, as `EXPECTED_CHECKS` and `EXPECTED_KATS` do for `examples` and `kat`, so update it when adding or removing an assertion.
 
 ## Documentation

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 # pylint: disable=invalid-name
+# pylint: disable=too-many-lines
 
 """Search Castella::permute for invariant subspaces, exactly.
 
@@ -659,6 +660,7 @@ def sbox_layer_int(v: int) -> int:
                           "little")
 
 
+# pylint: disable-next=too-many-locals
 def coset_system(rows: dict[int, int], nbits: int,
                  step: Callable[[int], int],
                  rng: random.Random) -> tuple[int, int, int]:

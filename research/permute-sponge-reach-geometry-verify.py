@@ -131,6 +131,7 @@ PhaseKeys = list[list[int]]
 RoundKeys = list[PhaseKeys]
 
 
+# pylint: disable-next=too-few-public-methods
 class Checkpoint:
     """One JSON line per completed unit, synced, keyed by the unit's name."""
 
@@ -162,6 +163,7 @@ class Checkpoint:
         return rec
 
 
+# pylint: disable-next=too-few-public-methods
 class Tally:
     """Counts the expectations that held and the ones that did not."""
 
@@ -190,6 +192,7 @@ def walsh_hadamard(a: np.ndarray) -> None:
         h *= 2
 
 
+# pylint: disable-next=too-many-instance-attributes
 class Analog:
     """The analog at one cell width, with the tables the counting needs.
 
@@ -325,6 +328,7 @@ class Analog:
         """Pack four cells of an AES-analog round constant into a column."""
         return sum(key[cell] << (self.bits * r) for r, cell in enumerate(cells))
 
+    # pylint: disable-next=too-many-locals
     def odd_columns(self, sets: list[np.ndarray], keys: PhaseKeys) -> list[np.ndarray]:
         """The values of each output column that an odd number of inputs produce.
 
@@ -364,6 +368,7 @@ class Analog:
             odd.append(self.mix_sub[word ^ k2e] ^ self._pack(k3, [4 * e + r for r in range(4)]))
         return odd
 
+    # pylint: disable-next=too-many-locals
     def sum_two_rounds(self, sets: list[list[np.ndarray]], keys1: RoundKeys,
                        keys2: RoundKeys) -> tuple[list[list[int]], int]:
         """The XOR of the state two rounds after a product set of cells.
@@ -388,6 +393,8 @@ class Analog:
         total = [[0] * NUM_CELLS for _ in range(NUM_BLOCKS)]
         for j in range(NUM_BLOCKS):
             for e, column in enumerate(self.odd_columns(parity[j], keys2[j])):
+                # numpy accepts this keyword, and pylint does not know it.
+                # pylint: disable-next=unexpected-keyword-arg
                 value = int(np.bitwise_xor.reduce(column, initial=0))
                 for r in range(4):
                     # The last transpose sends cell 4*e + r of block j to cell j of
@@ -457,6 +464,7 @@ def sponge_case(analog: Analog, seed: int, rate_blocks: int, value: int) -> dict
             "value": value, "odd_cells_after_round_1": odd_cells, "sum": total}
 
 
+# pylint: disable-next=too-many-arguments,too-many-positional-arguments,too-many-locals
 def run_width(ck: Checkpoint, tally: Tally, bits: int, rate_blocks: list[int],
               seeds: list[int], values: int) -> None:
     """The self-check and every case at one cell width."""

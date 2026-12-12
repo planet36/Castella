@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 # pylint: disable=invalid-name
+# pylint: disable=too-many-lines
 
 """Bit-based division property / integral distinguishers for Castella::permute.
 
@@ -561,6 +562,7 @@ def scan_block(m: Model, out: list[z3.BoolRef], blk: int,
     return balanced, unknown, -1
 
 
+# pylint: disable-next=too-many-arguments,too-many-positional-arguments,too-many-locals
 def scan(cube_bits: set[int], rounds: int, timeout_s: float,
          count: bool, inverse: bool = False,
          max_bits: int | None = None) -> bool:
@@ -648,6 +650,7 @@ def report_partial(balanced: int, unknown: int, decided: int) -> bool:
 # ----------------------------------------------------- inside-out zero-sums
 
 
+# pylint: disable-next=too-many-arguments,too-many-positional-arguments
 def half(cube_bits: set[int], rounds: int, timeout_s: float, count: bool,
          inverse: bool, max_bits: int | None = None) -> bool:
     """One direction of an inside-out zero-sum; True when it is balanced.
@@ -693,6 +696,7 @@ def transpose_cube_bits(cube_bits: set[int]) -> set[int]:
     return out
 
 
+# pylint: disable-next=too-many-arguments,too-many-positional-arguments
 def inside_out(cube_bits: set[int], r_fwd: int, r_bwd: int,
                timeout_s: float, count: bool,
                max_bits: int | None = None) -> bool:
@@ -770,6 +774,7 @@ def sponge_target_offsets(capacity_blocks: int) -> range:
     return range(8 * (N_BLOCKS - capacity_blocks))
 
 
+# pylint: disable-next=too-many-locals
 def sponge_scan(capacity_blocks: int, rounds: int, timeout_s: float,
                 count: bool) -> bool:
     """Look for a balanced rate output bit over the sponge cube.
@@ -1137,6 +1142,7 @@ CUBES = {
 }
 
 
+# pylint: disable-next=too-many-branches,too-many-statements
 def main() -> None:
     """Run the requested scan and report."""
     ap = argparse.ArgumentParser(

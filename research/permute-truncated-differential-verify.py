@@ -129,6 +129,7 @@ def positive_int(s: str) -> int:
     return value
 
 
+# pylint: disable-next=too-few-public-methods
 class Checkpoint:
     """One JSON line per completed unit, synced, keyed by the unit's name."""
 
@@ -160,6 +161,7 @@ class Checkpoint:
         return rec
 
 
+# pylint: disable-next=too-few-public-methods
 class Tally:
     """Counts the expectations that held and the ones that did not."""
 
@@ -211,6 +213,7 @@ def phase_of_block(x: np.ndarray, rnd: int, blk: np.ndarray) -> np.ndarray:
     return x
 
 
+# pylint: disable-next=too-many-locals
 def sample_chunk(seed: int, chunk: int) -> dict:
     """The tallies of CHUNK pairs that differ in one byte of one block."""
     rng = np.random.default_rng([seed, chunk])
@@ -311,6 +314,7 @@ def near(got: int, expected: float, rel: float) -> bool:
     return abs(got - expected) <= rel * expected + SIGMAS * math.sqrt(expected)
 
 
+# pylint: disable-next=too-many-locals
 def part_a(ck: Checkpoint, tally: Tally, seed: int, samples: int) -> float:
     """Sample the two rates and the zero sets.  Returns the full-width factor over chance
     that the product formula gives with the sampled rates."""
@@ -392,6 +396,7 @@ def byte(b: np.ndarray, k: int) -> np.ndarray:
     return (b >> np.uint32(8 * k)) & np.uint32(255)
 
 
+# pylint: disable-next=too-many-instance-attributes
 class Model:
     """The phases of every round and block of the reduced model, as lookup tables built
     on first use.
@@ -518,6 +523,7 @@ def count_cube(model: Model, rounds: int, key: str) -> dict:
 LINES_PER_BATCH = 20000
 
 
+# pylint: disable-next=too-many-locals
 def count_lines(model: Model, rounds: int, lines: int, structured: bool) -> dict:
     """Pairs inside one-block structures of 256 inputs.
 
@@ -556,6 +562,7 @@ def count_lines(model: Model, rounds: int, lines: int, structured: bool) -> dict
     return {"npairs": npairs, "all": got_all, "rate": got_rate}
 
 
+# pylint: disable-next=too-many-arguments,too-many-positional-arguments,too-many-locals
 def report_count(tally: Tally, label: str, rec: dict, n: int, spread: bool,
                  rel: float | None, short: bool = False) -> None:
     """Print one unit's two counts and test them.  A control passes rel as None."""
@@ -637,7 +644,8 @@ def part_c(sampled: float | None) -> None:
             eps = f * 2.0 ** (-8 * cap)
             pairs = k * k * (1 + eps) / (16 * C ** s * eps * eps)
             cells.append((eps, pairs))
-        (e3, m3), (e4, m4) = cells
+        # pylint cannot see that the loop always gives cells two entries.
+        (e3, m3), (e4, m4) = cells  # pylint: disable=unbalanced-tuple-unpacking
         print(f"    C = {cap}: 3 rounds, excess 2^{math.log2(e3):.2f}, pairs "
               f"2^{math.log2(m3):.1f}, queries 2^{(math.log2(m3) + 1) / 2:.1f};   "
               f"4 rounds, excess 2^{math.log2(e4):.2f}, pairs 2^{math.log2(m4):.1f}, "

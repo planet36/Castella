@@ -139,9 +139,9 @@ class Checkpoint:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
-                for line in f:
+                for text in f:
                     try:
-                        rec = json.loads(line)
+                        rec = json.loads(text)
                     except json.JSONDecodeError:
                         continue        # a line torn by an interrupted write
                     self.done[rec["key"]] = rec

@@ -31,8 +31,11 @@ correct rather than a gap, since a differential is constant-independent, so the
 trail model has no schedule to be wrong about.  The KATs cover the schedule.
 
 Exits nonzero on any disagreement, so it can gate regressions.
+
+Usage: python3 trail-model-crossvalidate.py [SEED]
 """
 
+import argparse
 import importlib.util
 import os
 import random
@@ -115,6 +118,12 @@ def random_pair(rng):
 
 def main() -> None:
     """Cross-validate at every round count and report."""
+    ap = argparse.ArgumentParser(
+        description="Check permute_model's model of P against the spec model.")
+    ap.add_argument("seed", nargs="?", type=lambda s: int(s, 0), default=0xC8,
+                    help="RNG seed, decimal or 0x-prefixed (default: 0xc8)")
+    args = ap.parse_args()
+
     sc = load("spec_model", "spec-conformance.py")
 
     # permute_model's own checks are structural (spot values, DDT shape, the
@@ -126,7 +135,7 @@ def main() -> None:
             "the shared model's S-box differs from spec-conformance.py's at "
             f"{sum(a != b for a, b in zip(PM.SBOX, sc.SBOX))} of 256 entries")
 
-    rng = random.Random(int(sys.argv[1], 0) if len(sys.argv) > 1 else 0xC8)
+    rng = random.Random(args.seed)
 
     total = 0
     for rounds in ROUND_COUNTS:

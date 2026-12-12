@@ -17,6 +17,7 @@ It is pure Python with no dependencies.  Verifying all 91 KATs takes several
 seconds, since the point is independence rather than speed.
 """
 
+import argparse
 import sys
 from collections.abc import Callable, Iterator
 from functools import partial
@@ -492,6 +493,12 @@ if __name__ == "__main__":
     # Relative to this file, not the working directory, so the script
     # runs from anywhere.
     DEFAULT_KAT = Path(__file__).resolve().parent.parent / "tests" / "KAT.txt"
-    if len(sys.argv) > 1:
-        sys.exit(verify_kat_file(sys.argv[1]))
+    parser = argparse.ArgumentParser(
+        description="Verify a KAT file against this from-the-spec implementation.")
+    parser.add_argument("kat", nargs="?", metavar="KAT",
+                        help="the KAT file (default: tests/KAT.txt, which must "
+                             f"hold exactly {EXPECTED_KATS} vectors)")
+    args = parser.parse_args()
+    if args.kat is not None:
+        sys.exit(verify_kat_file(args.kat))
     sys.exit(verify_kat_file(str(DEFAULT_KAT), EXPECTED_KATS))

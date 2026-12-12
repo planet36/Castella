@@ -1132,6 +1132,8 @@ def main() -> None:
     ap.add_argument("--self-test", action="store_true",
                     help="check this program's own pieces and exit")
     args = ap.parse_args()
+    if not 1 <= args.rounds <= N_BLOCKS:
+        ap.error(f"--rounds must be in 1..{N_BLOCKS}")
 
     if args.self_test:
         self_test()

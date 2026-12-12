@@ -29,7 +29,7 @@ model is the slow side.  The seed defaults to a fixed value so `make test` is
 deterministic.  Pass --seed to explore new programs, as with
 equivalence-tests.
 
-Usage: python3 duplex-diff-fuzz.py [-n PROGRAMS] [--seed SEED] [--driver PATH]
+Usage: python3 duplex-diff-fuzz.py [-n PROGRAMS] [--seed SEED] [--driver PATH] [-v]
 """
 
 import argparse

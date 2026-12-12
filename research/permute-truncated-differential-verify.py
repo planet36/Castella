@@ -170,6 +170,7 @@ class Tally:
         self.failed = 0
 
     def mark(self, ok: bool) -> str:
+        """Record one expectation, and return the word to print for it."""
         if ok:
             self.passed += 1
             return "ok"
@@ -289,6 +290,7 @@ def d_zero_distribution() -> list[float]:
 
 
 def add_tallies(total: dict, part: dict) -> None:
+    """Add one chunk's tallies into the running total, list entries elementwise."""
     for key, value in part.items():
         if key in ("key", "seconds"):
             continue
@@ -300,6 +302,7 @@ def add_tallies(total: dict, part: dict) -> None:
 
 def line(label: str, got: int, expected: float, verdict: str = "",
          chance: float | None = None) -> None:
+    """Print one count beside its prediction, with optional chance and verdict columns."""
     z = (got - expected) / math.sqrt(expected)
     text = (f"  {label:<46} {got:>12}, predicted {expected:>14.1f}, "
             f"ratio {got / expected:>7.4f}, z {z:>6.1f}")
@@ -311,6 +314,7 @@ def line(label: str, got: int, expected: float, verdict: str = "",
 
 
 def near(got: int, expected: float, rel: float) -> bool:
+    """True when got is within rel of expected, plus SIGMAS Poisson deviations."""
     return abs(got - expected) <= rel * expected + SIGMAS * math.sqrt(expected)
 
 
@@ -417,6 +421,7 @@ class Model:
         self.fwd: dict[tuple[int, int], np.ndarray] = {}
 
     def table(self, r: int, b: int) -> np.ndarray:
+        """The lookup table of round r's phase on block b, built on first use."""
         t = self.fwd.get((r, b))
         if t is not None:
             return t
@@ -439,6 +444,7 @@ class Model:
         return t
 
     def inverse(self, r: int, b: int) -> np.ndarray:
+        """The inverse of table(r, b)."""
         t = np.empty(self.size, dtype=np.uint32)
         t[self.table(r, b)] = self.all
         return t
@@ -458,6 +464,7 @@ class Model:
         return out
 
     def run(self, st: list[np.ndarray], rounds: int) -> list[np.ndarray]:
+        """Run `rounds` rounds of the model on the packed blocks in st."""
         for r in range(rounds):
             st = self.transpose([self.table(r, b)[st[b]] for b in range(self.n)])
         return st
@@ -587,6 +594,7 @@ def report_count(tally: Tally, label: str, rec: dict, n: int, spread: bool,
 
 
 def part_b(ck: Checkpoint, tally: Tally, n: int, seeds: list[int], lines: int) -> None:
+    """Count the pairs at width n for every seed, with real and random phases."""
     print(f"Part B.  Width {n}, real bytes, {n - 1} of {n} blocks in the rate", flush=True)
     for seed in seeds:
         t0 = time.time()
@@ -654,6 +662,7 @@ def part_c(sampled: float | None) -> None:
 
 
 def main() -> None:
+    """Parse the options, run the parts asked for, and exit with the tally."""
     ap = argparse.ArgumentParser(
         description="Measure the 4-round truncated differential a sponge caller reaches.")
     ap.add_argument("--quick", action="store_true",

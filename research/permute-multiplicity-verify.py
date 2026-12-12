@@ -841,8 +841,9 @@ def main() -> None:
                          "takes 35 min and reproduces it exactly "
                          "(default: 2)")
     ap.add_argument("--rounds", type=int, default=3,
-                    help="highest round count to measure in Part B "
-                         "(default: 3)")
+                    help="highest round count to measure in Part B, at "
+                         "least 2, since Part B checks the 2-round "
+                         "zero-sum (default: 3)")
     ap.add_argument("--seed", type=int, default=0x1234_5678,
                     help="seed for the constants, base states and sampling")
     ap.add_argument("--skip-full-width", action="store_true",
@@ -862,8 +863,8 @@ def main() -> None:
     if not 2 <= args.reduced <= 4:
         print("--reduced must be in 2..4", file=sys.stderr)
         sys.exit(2)
-    if not 1 <= args.rounds <= 6:
-        print("--rounds must be in 1..6", file=sys.stderr)
+    if not 2 <= args.rounds <= 6:
+        print("--rounds must be in 2..6", file=sys.stderr)
         sys.exit(2)
     if args.rowcol and args.reduced != 2:
         print("--rowcol needs --reduced 2, since the cube has 256^(2N-1) "

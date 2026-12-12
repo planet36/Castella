@@ -107,7 +107,7 @@ def random_pair(rng):
     """A random state and a sparsely-differing partner, plus the difference."""
     x = [bytes(rng.randrange(256) for _ in range(16)) for _ in range(N)]
     diff = [[0] * 16 for _ in range(N)]
-    for _ in range(rng.randrange(1, MAX_ACTIVE_INPUT_BYTES)):
+    for _ in range(rng.randrange(1, MAX_ACTIVE_INPUT_BYTES + 1)):
         diff[rng.randrange(N)][rng.randrange(16)] = rng.randrange(1, 256)
     xp = [bytes(a ^ b for a, b in zip(x[i], diff[i])) for i in range(N)]
     return x, xp, diff

@@ -50,6 +50,8 @@ try:
             parser.error(f"{args.FILE}: no data rows")
 except OSError as e:
     parser.error(f"{args.FILE}: {e.strerror}")
+except (UnicodeDecodeError, csv.Error) as e:
+    parser.error(f"{args.FILE}: {e}")
 
 y_axis_col = 'time_wall_clock_' + args.column
 unit_col = 'time_wall_clock_unit'

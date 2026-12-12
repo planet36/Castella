@@ -121,6 +121,14 @@ PMV = load("permute_multiplicity_verify", "permute-multiplicity-verify.py")
 SC = PMV.SC
 
 
+def positive_int(s: str) -> int:
+    """argparse type: an integer >= 1."""
+    value = int(s)
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be >= 1, got {value}")
+    return value
+
+
 class Checkpoint:
     """One JSON line per completed unit, synced, keyed by the unit's name."""
 
@@ -642,7 +650,7 @@ def main() -> None:
         description="Measure the 4-round truncated differential a sponge caller reaches.")
     ap.add_argument("--quick", action="store_true",
                     help="one chunk of Part A, and Part B at width 2 with one seed")
-    ap.add_argument("--samples", type=int, default=1 << 20,
+    ap.add_argument("--samples", type=positive_int, default=1 << 20,
                     help=f"Part A pairs, rounded up to a multiple of {CHUNK} "
                     "(default: 1048576)")
     ap.add_argument("--full-width-seed", type=int, default=1,
@@ -650,7 +658,7 @@ def main() -> None:
     ap.add_argument("--widths", type=int, nargs="*", choices=(2, 3), default=[2, 3],
                     help="Part B widths (default: 2 3; none skips Part B)")
     ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
-    ap.add_argument("--lines", type=int,
+    ap.add_argument("--lines", type=positive_int,
                     help="Part B one-block structures (default: 20000 at width 2, "
                     "240000 at width 3)")
     ap.add_argument("--skip-full-width", action="store_true", help="skip Part A")

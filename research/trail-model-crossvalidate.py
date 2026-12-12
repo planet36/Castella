@@ -41,6 +41,7 @@ import os
 import random
 import sys
 import types
+from collections.abc import Sequence
 from itertools import batched
 
 import permute_model as PM
@@ -69,7 +70,10 @@ def load(name: str, filename: str) -> types.ModuleType:
 # pylint: disable=too-many-arguments
 # pylint: disable=too-many-positional-arguments
 # pylint: disable=too-many-locals
-def propagate_with_trail_model(sc, diff, xs, xps, rounds):
+def propagate_with_trail_model(sc: types.ModuleType, diff: list[list[int]],
+                               xs: Sequence[Sequence[int]],
+                               xps: Sequence[Sequence[int]],
+                               rounds: int) -> list[list[int]]:
     """Propagate diff through the TRAIL MODEL's layers for `rounds` rounds.
 
     xs/xps are the concrete pair, advanced with the SPEC model, so the S-box
@@ -106,7 +110,8 @@ def propagate_with_trail_model(sc, diff, xs, xps, rounds):
     return state
 
 
-def random_pair(rng):
+def random_pair(rng: random.Random
+                ) -> tuple[list[bytes], list[bytes], list[list[int]]]:
     """A random state and a sparsely-differing partner, plus the difference."""
     x = [bytes(rng.randrange(256) for _ in range(16)) for _ in range(N)]
     diff = [[0] * 16 for _ in range(N)]

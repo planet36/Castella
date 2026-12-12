@@ -77,6 +77,8 @@ import random
 import sys
 import time
 import types
+from collections.abc import Callable
+from functools import partial
 
 import numpy as np
 
@@ -146,7 +148,7 @@ class Checkpoint:
                         continue        # a line torn by an interrupted write
                     self.done[rec["key"]] = rec
 
-    def unit(self, key: str, compute) -> dict:
+    def unit(self, key: str, compute: Callable[[], dict]) -> dict:
         """The record for key, computed and written first if it is not there yet."""
         rec = self.done.get(key)
         if rec is None:
@@ -326,7 +328,7 @@ def part_a(ck: Checkpoint, tally: Tally, seed: int, samples: int) -> float:
     t0 = time.time()
     for chunk in range(-(-samples // CHUNK)):
         add_tallies(t, ck.unit(f"A/seed{seed}/chunk{chunk}",
-                               lambda c=chunk: sample_chunk(seed, c)))
+                               partial(sample_chunk, seed, chunk)))
     n = t["samples"]
     print(f"Part A.  {n} pairs at seed {seed} through rounds {FIRST} and {SECOND} of the "
           f"real permutation [{time.time() - t0:.0f} s]", flush=True)
@@ -602,15 +604,14 @@ def part_b(ck: Checkpoint, tally: Tally, n: int, seeds: list[int], lines: int) -
             model = Model(n, seed, random_phase=name == "random")
             for rounds, spread in ((3, False), (4, True)):
                 key = f"B/N{n}/seed{seed}/{name} cube r{rounds}"
-                rec = ck.unit(key, lambda r=rounds, k=key, mo=model: count_cube(mo, r, k))
+                rec = ck.unit(key, partial(count_cube, model, rounds, key))
                 report_count(tally, f"seed {seed}, {name} phases, cube, {rounds} rounds",
                              rec, n, spread, None if spread else REL_CUBE)
             for rounds, structured, spread in ((3, True, False), (4, True, False),
                                                (5, True, True), (4, False, True)):
                 kind = "lines" if structured else "random sets"
                 key = f"B/N{n}/seed{seed}/{name} {kind} r{rounds} x{lines}"
-                rec = ck.unit(key, lambda r=rounds, s=structured, mo=model:
-                              count_lines(mo, r, lines, s))
+                rec = ck.unit(key, partial(count_lines, model, rounds, lines, structured))
                 report_count(tally, f"seed {seed}, {name} phases, {kind}, {rounds} rounds",
                              rec, n, spread, None if spread else REL_LINES,
                              short=rounds == 3)

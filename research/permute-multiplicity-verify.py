@@ -94,6 +94,8 @@ import random
 import sys
 import time
 import types
+from collections.abc import Callable, Iterable, Iterator
+from typing import Any
 
 BLOCK_BYTES = 16
 N_BLOCKS = 16
@@ -226,7 +228,7 @@ def check_cube_reaches_one_byte_per_block(rng: random.Random,
           "(16 of 256, all at byte 0): OK")
 
 
-def bit_matrix_of_affine(f, n_bits: int) -> list[int]:
+def bit_matrix_of_affine(f: Callable[[int], int], n_bits: int) -> list[int]:
     """Rows of the linear part of an F2-affine map, as bitmask ints."""
     zero = f(0)
     return [f(1 << i) ^ zero for i in range(n_bits)]
@@ -431,7 +433,7 @@ def mat_inv(m: list[list[int]]) -> list[list[int]]:
     return [r[n:] for r in a]
 
 
-def pack(row) -> int:
+def pack(row: Iterable[int]) -> int:
     """Pack N little-endian bytes into one int, the reduced block."""
     v = 0
     for k, b in enumerate(row):
@@ -542,7 +544,7 @@ class Memo(Reduced):
 
     LIMIT = 200_000
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._f: dict[tuple[int, int, int], int] = {}
         self._b: dict[tuple[int, int, int], int] = {}
@@ -569,7 +571,7 @@ class Memo(Reduced):
 CUBE_KINDS = ("row", "col", "diag")
 
 
-def cube_states(n: int, kind: str, base: list[int]):
+def cube_states(n: int, kind: str, base: list[int]) -> Iterator[list[int]]:
     """Every middle state of the cube, as packed rows.
 
     `row` is one whole block, which is what `-c block` means to the forward
@@ -600,7 +602,7 @@ def cube_states(n: int, kind: str, base: list[int]):
         yield st
 
 
-def xor_is_zero(states, n: int) -> bool:
+def xor_is_zero(states: Iterable[list[int]], n: int) -> bool:
     """True when the XOR-sum over `states` is zero on every byte."""
     acc = [0] * n
     for st in states:
@@ -655,7 +657,7 @@ def check_multiplicity_histogram(red: Reduced, base: list[int]) -> None:
 
 
 def reach_table(red: Reduced, base: list[int], max_r: int,
-                kinds=CUBE_KINDS) -> dict[str, tuple[int, int]]:
+                kinds: tuple[str, ...] = CUBE_KINDS) -> dict[str, tuple[int, int]]:
     """Measure, per cube, how many rounds each direction actually balances."""
     n = red.n
     out: dict[str, tuple[int, int]] = {}

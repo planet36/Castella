@@ -171,6 +171,7 @@ import random
 import sys
 import types
 from collections.abc import Callable, Iterator
+from functools import partial
 from itertools import batched, combinations
 
 import permute_model as PM
@@ -391,6 +392,9 @@ def int_to_state(v: int) -> list[bytes]:
 
 ZERO_RC = bytes(BLOCK_BYTES)
 
+# A map on 16-block states, such as one layer or one round.
+type StateMap = Callable[[list[bytes]], list[bytes]]
+
 
 def one_round(state: list[bytes], rnd: int,
               zero_rc: bool = False) -> list[bytes]:
@@ -517,7 +521,7 @@ def apply_transpose(state: list[bytes]) -> list[bytes]:
             for i in range(N_BLOCKS)]
 
 
-def preserves(fn, basis: list[int], target: Echelon) -> bool:
+def preserves(fn: StateMap, basis: list[int], target: Echelon) -> bool:
     """Does the linear map `fn` send every basis vector into `target`?"""
     return all(state_to_int(fn(int_to_state(v))) in target for v in basis)
 
@@ -525,7 +529,7 @@ def preserves(fn, basis: list[int], target: Echelon) -> bool:
 # --------------------------------------------------------- 5. forced closure
 
 
-def forced_closure(basis: list[int], offset: int, rf,
+def forced_closure(basis: list[int], offset: int, rf: StateMap,
                    limit: int = STATE_BITS) -> int:
     """Dimension of the smallest subspace any invariant one must contain.
 
@@ -867,7 +871,7 @@ def check_skeleton_cancels() -> None:
     sits on every byte.  If these ever agreed, the warning would be stale and
     the S-box-deleted shortcut would be legitimate.
     """
-    def mat_mul(A, B):
+    def mat_mul(A: list[list[int]], B: list[list[int]]) -> list[list[int]]:
         n = len(A)
         out = [[0] * n for _ in range(n)]
         for i in range(n):
@@ -997,7 +1001,8 @@ def report_classes(bases: dict[str, list[int]],
     return failures
 
 
-def report_closure(bases: dict[str, list[int]], args) -> list[str]:
+def report_closure(bases: dict[str, list[int]],
+                   args: argparse.Namespace) -> list[str]:
     """Section 5: forced closure with a constant-free control beside it.
 
     Returns the checks it could not decide, never findings.  A stalled
@@ -1013,7 +1018,7 @@ def report_closure(bases: dict[str, list[int]], args) -> list[str]:
         offsets = [0] + [rng.getrandbits(STATE_BITS)
                          for _ in range(args.offsets)]
         # The last rounds, which permute() uses at every round count.
-        dims = [forced_closure(basis, off, lambda s, r=rnd: one_round(s, r))
+        dims = [forced_closure(basis, off, partial(one_round, rnd=rnd))
                 for rnd in range(N_BLOCKS - args.rounds, N_BLOCKS)
                 for off in offsets]
         ctl1 = forced_closure(basis, 0,

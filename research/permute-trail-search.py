@@ -466,9 +466,9 @@ def build_pattern_solver(num_blocks: int, num_rounds: int, num_active: int,
     return s, layers
 
 
-def extract_pattern(model, layers: Layers) -> Pattern:
+def extract_pattern(model: z3.ModelRef, layers: Layers) -> Pattern:
     """Read the Boolean activity pattern out of a solved z3 model."""
-    def truth(v) -> bool:
+    def truth(v: z3.BoolRef) -> bool:
         return z3.is_true(model.eval(v, model_completion=True))
 
     return [[[truth(v) for v in block] for block in layer] for layer in layers]
@@ -724,7 +724,7 @@ class Instantiation:
         elif n6_min >= 1:
             self.solver.add(self.n6_counts[n6_min - 1])
 
-    def model_weight(self, model) -> int:
+    def model_weight(self, model: z3.ModelRef) -> int:
         """Compute the exact differential weight of a solved trail."""
         weight = 0
         n6 = 0
@@ -747,7 +747,7 @@ class Instantiation:
                 f"weight-6 S-boxes but only {n6} have DDT entry 4")
         return weight
 
-    def model_bytes(self, model, state: BitVecState) -> StateBytes:
+    def model_bytes(self, model: z3.ModelRef, state: BitVecState) -> StateBytes:
         """Evaluate a state's bit-vector bytes into concrete integers."""
         return [[model.eval(v, model_completion=True).as_long()
                  for v in block] for block in state]
@@ -755,7 +755,7 @@ class Instantiation:
 
 # pylint: disable=too-many-locals
 def verify_trail(num_blocks: int, num_rounds: int, input_diff: StateBytes,
-                 model, inst: Instantiation) -> None:
+                 model: z3.ModelRef, inst: Instantiation) -> None:
     """Re-propagate the model's difference in Python and check every layer.
 
     Raises TrailVerificationError if any layer disagrees with the model,

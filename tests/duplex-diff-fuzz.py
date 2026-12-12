@@ -345,7 +345,9 @@ def main() -> int:
         if show_progress:
             print(f"\r{num_checked} squeezes verified", end="", flush=True)
 
-    print(f"\r{args.num_programs} programs, {num_checked} squeezes verified, "
+    # The summary is longer than any counter, so from column 0 it covers it.
+    erase = "\r" if show_progress else ""
+    print(f"{erase}{args.num_programs} programs, {num_checked} squeezes verified, "
           f"{num_failed} failed")
     return 0 if num_failed == 0 else 1
 

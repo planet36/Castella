@@ -855,6 +855,13 @@ def aes_scan(active_bytes: set[int], rounds: int, timeout_s: float,
         res = m.s.check()
         if res == z3.unsat:
             balanced += 1
+        elif res == z3.unknown:
+            # A timeout is not a reachable bit, and reporting it as one would
+            # pass the negative gate without deciding anything.
+            print(f"  {which} {rounds} rounds, active bytes "
+                  f"{sorted(active_bytes)}: bit {target} timed out "
+                  f"-- INCONCLUSIVE")
+            return
         elif not count:
             print(f"  {which} {rounds} rounds, active bytes "
                   f"{sorted(active_bytes)}: bit {target} reachable "

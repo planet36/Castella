@@ -812,8 +812,6 @@ def verify_trail(num_blocks: int, num_rounds: int, input_diff: StateBytes,
             f"{hex_state(state)}, model has {hex_state(output_diff)}")
 
 
-
-
 # ------------------------------------------------- differential clustering
 
 

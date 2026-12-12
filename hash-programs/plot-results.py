@@ -42,7 +42,7 @@ try:
         if not reader.fieldnames:
             parser.error(f"{args.FILE}: empty or missing header row")
         fieldnames = list(reader.fieldnames)
-        x_axis_col = fieldnames[-1] # The parameter that varied is the last column.
+        x_axis_col = fieldnames[-1]  # The parameter that varied is the last column.
         if not x_axis_col.startswith('parameter_'):
             parser.error(f"{args.FILE}: last column {x_axis_col!r} is not a 'parameter_*' "
                          f"column; this CSV has no swept parameter to plot against")

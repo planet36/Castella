@@ -178,6 +178,9 @@ def zero_sum_reach_layers(bounds: list[int], n: int) -> int:
 # ----------------------------------------------------------- reporting
 
 AES_NUM_ROUNDS = 3  # AES rounds per Castella round (Castella::AES_NUM_ROUNDS)
+# The round count the security claim starts at, the same at every capacity
+# (Castella::Duplex::get_num_rounds_claimed).
+NUM_ROUNDS_CLAIMED = 8
 
 
 class SelfTestError(Exception):
@@ -281,8 +284,9 @@ def main() -> None:
     print(f"  {reach_layers} + {reach_layers} = {total_reach_layers} AES rounds "
           f"= {total_reach_layers / AES_NUM_ROUNDS:.2f} Castella rounds, "
           f"past which this bound certifies nothing.")
-    print(f"Default permutation: 6 Castella rounds = {AES_NUM_ROUNDS * 6} AES "
-          f"rounds.  Higher-capacity instances run 8.")
+    print(f"Claimed instances: {NUM_ROUNDS_CLAIMED} Castella rounds = "
+          f"{AES_NUM_ROUNDS * NUM_ROUNDS_CLAIMED} AES rounds, at every "
+          f"capacity.")
     print("This bounds the degree-based distinguisher construction only.  It "
           "is an upper bound on degree, not a proof of security beyond the "
           "reach.")

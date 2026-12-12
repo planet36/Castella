@@ -565,6 +565,7 @@ it states the conclusion the figure was supporting.
 | [hash-programs/castella.cpp](../hash-programs/castella.cpp) | the `--help` text, which takes both the claimed round count and the program's default from the header's function |
 | [hash-programs/test-correctness.bash](../hash-programs/test-correctness.bash) | the assertions that pin the default `--rounds`, and three known-answer digests computed at it |
 | [permute-division-property.py](permute-division-property.py) | its docstring and `--sponge` help, which say what the sponge scan decides and where the open question starts |
+| [permute-degree-bound.py](permute-degree-bound.py) | the report's closing lines, which state the claimed round count |
 | [CLAUDE.md](../CLAUDE.md) | Key Constraints states `R*` = 8, the `floor + 3` bound on it, and the bound's value at each capacity, as instructions that get acted on, so a stale value there is worse than a stale sentence |
 
 Two of those bite in particular.  A changed ceiling or floor moves the brackets **and** the

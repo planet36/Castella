@@ -92,6 +92,7 @@ import pulp  # pylint: disable=import-error
 
 from permute_model import BLOCK_BYTES, shift_rows_src, transpose_map
 
+
 def positive_int(s: str) -> int:
     """argparse type: an integer >= 1."""
     value = int(s)

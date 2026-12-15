@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Steven Ward
 // SPDX-License-Identifier: MPL-2.0
 
-/// Quote the string for a POSIX shell
+/// Quote a string for a POSIX shell, and read the quoting back
 /**
 * \file
 * \author Steven Ward
@@ -60,6 +60,64 @@ quote_shell_always(std::string_view s)
     result += delim;
 
     return result;
+}
+
+/// Consume a shell-quoted string (the \c quote_shell_always encoding) from the front of \a s
+/**
+* The inverse of \c quote_shell_always.  The input is a single-quoted string
+* in which every embedded single quote is encoded as <code>'\''</code>
+* (close, escaped quote, reopen).
+*
+* Decoding only removes quoting, so every byte appended to \a out also appears
+* in \a s.  A caller may therefore check the raw input for a forbidden byte
+* before decoding it, and the check covers the decoded string too.  An escape
+* that builds a byte from other characters, as `\n` or `\x00` would, breaks
+* such a caller without any sign.
+*
+* \param s the input, with the quoted string removed from its front on success
+* \param out the decoded string is appended to it
+* \retval true a complete quoted string was consumed
+* \retval false \a s is unchanged (though \a out may have been appended to)
+*/
+[[nodiscard]] inline bool
+consume_shell_quoted(std::string_view& s, std::string& out)
+{
+    constexpr char SINGLE_QUOTE = '\'';
+    constexpr std::string_view ESCAPED_QUOTE = R"(\'')"; // backslash, single quote, single quote
+
+    std::string_view rest = s;
+
+    // Scan to the next single quote, which either closes the string or opens
+    // the '\'' escape.  The three characters after it decide which.  Work on
+    // rest, a scratch copy, so s is left untouched unless the whole quoted
+    // string parses.
+
+    if (!rest.starts_with(SINGLE_QUOTE))
+        return false;
+
+    rest.remove_prefix(1);
+
+    for (;;)
+    {
+        const auto pos = rest.find(SINGLE_QUOTE);
+
+        if (pos == std::string_view::npos)
+            return false; // unterminated single quote
+
+        out.append(rest.substr(0, pos));
+        rest.remove_prefix(pos + 1);
+
+        if (rest.starts_with(ESCAPED_QUOTE))
+        {
+            rest.remove_prefix(std::size(ESCAPED_QUOTE));
+            out += SINGLE_QUOTE;
+        }
+        else
+        {
+            s = rest;
+            return true;
+        }
+    }
 }
 
 /// Quote the string for a POSIX shell as <code>$'...'</code>, escaping every control character

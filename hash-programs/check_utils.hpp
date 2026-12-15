@@ -119,61 +119,6 @@ consume_int(std::string_view& s, const int min, const int max, int& value) noexc
     return true;
 }
 
-/// Consume a shell-quoted string (the \c quote_shell_always encoding) from the front of \a s
-/**
-* The inverse of \c quote_shell_always.  The input is a single-quoted string
-* in which every embedded single quote is encoded as <code>'\''</code>
-* (close, escaped quote, reopen).
-*
-* Decoding only removes quoting, so every byte appended to \a out also appears
-* in \a s.  \c run_check_files relies on that.  It refuses a line holding a
-* control character before parsing it, so its filter sees only the line, never
-* a decoded field.  An escape that builds a byte from other characters, as
-* `\n` or `\x00` would, could put a control character into a path that passed
-* the filter.
-*
-* \param s the input, with the quoted string removed from its front on success
-* \param out the decoded string is appended to it
-* \retval true a complete quoted string was consumed
-* \retval false \a s is unchanged (though \a out may have been appended to)
-*/
-[[nodiscard]] inline bool
-consume_shell_quoted(std::string_view& s, std::string& out)
-{
-    constexpr char SINGLE_QUOTE = '\'';
-
-    std::string_view rest = s;
-
-    // Scan to the next single quote, which either closes the string or opens
-    // the '\'' escape.  The three characters after it decide which.  Work on
-    // rest, a scratch copy, so s is left untouched unless the whole quoted
-    // string parses.
-
-    if (!consume_prefix(rest, "'"))
-        return false;
-
-    for (;;)
-    {
-        const auto pos = rest.find(SINGLE_QUOTE);
-
-        if (pos == std::string_view::npos)
-            return false; // unterminated single quote
-
-        out.append(rest.substr(0, pos));
-        rest.remove_prefix(pos + 1);
-
-        if (consume_prefix(rest, R"(\'')")) // backslash, single quote, single quote
-        {
-            out += SINGLE_QUOTE;
-        }
-        else
-        {
-            s = rest;
-            return true;
-        }
-    }
-}
-
 /// The cksum-style accounting of one --check run
 struct verification_totals final
 {

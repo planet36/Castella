@@ -145,10 +145,10 @@ them in the code (1a–1d) and the fifth in the published evidence (1e).
 - **Adversary.**  The adversary supplies a malicious `--check` file, a crafted `--tag` line,
   filenames, or env vars, and wants an OOB read or write, a crash, or a false "OK"
   verification.
-- **In scope.**  This covers `bytes_hex.hpp` (hex parse), `check_utils.hpp` (shell unquote,
-  checkfile driver), `parse_int.hpp` / env parsing, mmap of attacker-controlled files
-  (zero-length, huge, truncated during read), and the constant-time compare being used for
-  the *verification* decision.
+- **In scope.**  This covers `bytes_hex.hpp` (hex parse), `quote_shell_always.hpp` (shell
+  unquote), `check_utils.hpp` (checkfile driver), `parse_int.hpp` / env parsing, mmap of
+  attacker-controlled files (zero-length, huge, truncated during read), and the
+  constant-time compare being used for the *verification* decision.
 
 ### 1e.  The published cryptanalytic evidence
 (`SPEC.md`'s Evidence section, `research/README.md`, `research/VERIFYING-CLAIMS.md`,

@@ -21,6 +21,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <print>
+#include <random>
 #include <ranges>
 #include <span>
 #include <stdexcept>
@@ -36,9 +37,9 @@
 * contributes 5, so the total depends on the target.
 */
 #if defined(__x86_64__) && defined(__VAES__) && defined(__AVX2__)
-constexpr int EXPECTED_CHECKS = 85;
+constexpr int EXPECTED_CHECKS = 87;
 #else
-constexpr int EXPECTED_CHECKS = 80;
+constexpr int EXPECTED_CHECKS = 82;
 #endif
 
 /// The number of runtime checks made so far
@@ -58,6 +59,19 @@ int num_checks = 0;
         assert(__VA_ARGS__); \
     }                        \
     while (false)
+
+/// Whether every byte of \a sub appears in \a seq, in order
+static bool
+is_subsequence(std::string_view sub, const std::string_view seq) noexcept
+{
+    for (const char c : seq)
+    {
+        if (!std::empty(sub) && (sub.front() == c))
+            sub.remove_prefix(1);
+    }
+
+    return std::empty(sub);
+}
 
 // NOLINTNEXTLINE(bugprone-exception-escape)
 int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
@@ -851,6 +865,48 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
             ++num_checks;
             std::println("std::invalid_argument: {}", ex.what());
         }
+    }
+
+    // consume_shell_quoted reverses quote_shell_always.  On any input, every byte
+    // it decodes appears, in order, in what it consumed, so it never builds a byte.
+    {
+        // These four characters reach every way a random cut can split the
+        // escape, and 'n' lets a `\n` sequence appear.
+        constexpr std::string_view alphabet = "'\\an";
+
+        // The seed is fixed so that a failure reproduces.
+        // NOLINTNEXTLINE(bugprone-random-generator-seed,cert-msc32-c,cert-msc51-cpp)
+        std::mt19937_64 rng(1);
+        std::uniform_int_distribution<int> len_dist(0, 12);
+        std::uniform_int_distribution<int> pick(0, static_cast<int>(std::ssize(alphabet)) - 1);
+
+        bool round_trip_ok = true;
+        bool subsequence_ok = true;
+
+        for (int i = 0; i < 10'000; ++i)
+        {
+            std::string s;
+            const int len = len_dist(rng);
+            for (int j = 0; j < len; ++j)
+                s += alphabet[static_cast<size_t>(pick(rng))];
+
+            const std::string quoted = quote_shell_always(s) + " tail";
+            std::string_view in = quoted;
+            std::string out;
+            round_trip_ok = round_trip_ok && consume_shell_quoted(in, out) &&
+                            (out == s) && (in == " tail");
+
+            std::string_view raw = s;
+            std::string decoded;
+            if (consume_shell_quoted(raw, decoded))
+            {
+                const std::string_view consumed(std::data(s), std::size(s) - std::size(raw));
+                subsequence_ok = subsequence_ok && is_subsequence(decoded, consumed);
+            }
+        }
+
+        CHECK(round_trip_ok);
+        CHECK(subsequence_ok);
     }
 
     if (num_checks != EXPECTED_CHECKS)

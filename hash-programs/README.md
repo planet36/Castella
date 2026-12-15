@@ -22,7 +22,7 @@ With `--untagged`, each line is instead the reversed style, without the digest t
 
     digest  'FILE'
 
-Neither program writes a line containing a control character (a byte below 0x20, or 0x7F).  A FILE whose name contains one is refused, as is such a checkfile or `--key-file`, and `--check` treats a line containing one as improperly formatted.
+Neither program writes a line containing a control character (a byte below 0x20, or 0x7F).  A FILE name or a `--custom` string containing one is refused, as is such a checkfile or `--key-file` name, and `--check` treats a line containing one as improperly formatted.
 
 Both programs also verify digests with `-c`/`--check`, where `--quiet` suppresses the per-file `OK` lines.  Each FILE argument is then a checkfile of previously produced lines, in either format.  A tag line carries its own parameters, while an untagged line takes them from the check command line, so non-default digest-relevant options must be repeated.  Digest comparison is constant time, and the accounting, warnings, and exit status follow the `cksum --check` conventions, with one exception.  An improperly formatted line fails the run, as it does under `cksum --strict`, since a line that cannot be parsed may name a file that then goes unverified.
 

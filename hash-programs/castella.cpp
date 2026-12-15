@@ -250,7 +250,8 @@ print_usage()
                  key_size_max);
     std::println("                        MAC follows the KMAC structure at tree scale, so MACs of");
     std::println("                        different sizes are unrelated.  The key never appears in");
-    std::println("                        the output.  See --check.");
+    std::println("                        the output.  FILE's name must not contain a control");
+    std::println("                        character.  See --check.");
 
     std::println("  --no-mmap");
     std::println("                        Do not use memory mapping to read FILE.");

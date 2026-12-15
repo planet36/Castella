@@ -21,7 +21,6 @@
 #include <cstddef>
 #include <cstdio>
 #include <print>
-#include <random>
 #include <ranges>
 #include <span>
 #include <stdexcept>
@@ -869,39 +868,45 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
 
     // consume_shell_quoted reverses quote_shell_always.  On any input, every byte
     // it decodes appears, in order, in what it consumed, so it never builds a byte.
+    // Both are checked on every string over a small alphabet, up to MAX_LEN long.
     {
-        // These four characters reach every way a random cut can split the
-        // escape, and 'n' lets a `\n` sequence appear.
+        // These four characters form the escape and every arrangement of quotes
+        // around it, and 'n' lets a `\n` sequence appear.
         constexpr std::string_view alphabet = "'\\an";
+        constexpr int radix = static_cast<int>(std::ssize(alphabet));
 
-        // The seed is fixed so that a failure reproduces.
-        // NOLINTNEXTLINE(bugprone-random-generator-seed,cert-msc32-c,cert-msc51-cpp)
-        std::mt19937_64 rng(1);
-        std::uniform_int_distribution<int> len_dist(0, 12);
-        std::uniform_int_distribution<int> pick(0, static_cast<int>(std::ssize(alphabet)) - 1);
+        // A decoder that turned `\n` into a newline would first fail on a
+        // 6-character input, `''\n''`.  Length 8 leaves room on both
+        // sides of such a pattern, and is 87,381 strings.
+        constexpr int MAX_LEN = 8;
 
         bool round_trip_ok = true;
         bool subsequence_ok = true;
 
-        for (int i = 0; i < 10'000; ++i)
+        int num_strings = 1; // of length len, which is radix to the power len
+        for (int len = 0; len <= MAX_LEN; ++len, num_strings *= radix)
         {
-            std::string s;
-            const int len = len_dist(rng);
-            for (int j = 0; j < len; ++j)
-                s += alphabet[static_cast<size_t>(pick(rng))];
-
-            const std::string quoted = quote_shell_always(s) + " tail";
-            std::string_view in = quoted;
-            std::string out;
-            round_trip_ok = round_trip_ok && consume_shell_quoted(in, out) &&
-                            (out == s) && (in == " tail");
-
-            std::string_view raw = s;
-            std::string decoded;
-            if (consume_shell_quoted(raw, decoded))
+            for (int index = 0; index < num_strings; ++index)
             {
-                const std::string_view consumed(std::data(s), std::size(s) - std::size(raw));
-                subsequence_ok = subsequence_ok && is_subsequence(decoded, consumed);
+                // The digits of index, in base radix, pick the characters.
+                std::string s;
+                for (int k = 0, rest = index; k < len; ++k, rest /= radix)
+                    s += alphabet[static_cast<size_t>(rest % radix)];
+
+                const std::string quoted = quote_shell_always(s) + " tail";
+                std::string_view in = quoted;
+                std::string out;
+                round_trip_ok = round_trip_ok && consume_shell_quoted(in, out) &&
+                                (out == s) && (in == " tail");
+
+                std::string_view raw = s;
+                std::string decoded;
+                if (consume_shell_quoted(raw, decoded))
+                {
+                    const std::string_view consumed(std::data(s),
+                                                    std::size(s) - std::size(raw));
+                    subsequence_ok = subsequence_ok && is_subsequence(decoded, consumed);
+                }
             }
         }
 

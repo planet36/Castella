@@ -87,8 +87,6 @@ print_usage()
 
     std::println("Compute the Compress-Castella hash (CCH).");
     std::println("If FILE is absent, or when FILE is '-', read standard input.");
-    std::println("A FILE whose name contains a control character (a byte below 0x20, or 0x7F)");
-    std::println("is refused.");
     std::println("CCH is a fast NON-CRYPTOGRAPHIC checksum.  Do not use it where security");
     std::println("matters.");
     std::println("");
@@ -110,8 +108,7 @@ print_usage()
     std::println("                        --chunk-size and --mix-rate that produced it.  The");
     std::println("                        output size is inferred from the digest length.  Empty");
     std::println("                        lines and lines starting with '#' are ignored.  An");
-    std::println("                        improperly formatted line, such as one containing a");
-    std::println("                        control character, fails the run.");
+    std::println("                        improperly formatted line fails the run.");
 
     std::println("  --chunk-size=BYTES");
     std::println("                        Specify the size of a tree chunk.  Different chunk sizes");
@@ -174,6 +171,13 @@ print_usage()
     std::println("");
     std::println("  > cch (chunk-size=C,mix-rate=R) 'FILE' = digest");
     std::println("  > digest  'FILE'");
+    std::println("");
+
+    std::println("Control characters:");
+    std::println("");
+    std::println("  A control character is a byte below 0x20, or 0x7F.  None may appear in a");
+    std::println("  digest line, so a FILE name containing one is refused, and --check treats a");
+    std::println("  line containing one as improperly formatted.");
     std::println("");
 
     std::println("*See Also*");

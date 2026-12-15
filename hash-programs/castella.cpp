@@ -200,8 +200,6 @@ print_usage()
 
     std::println("Compute the Castella hash.");
     std::println("If FILE is absent, or when FILE is '-', read standard input.");
-    std::println("A FILE whose name contains a control character (a byte below 0x20, or 0x7F)");
-    std::println("is refused.");
     std::println("Castella is a personal research project that has not been standardized,");
     std::println("externally reviewed, or cryptanalyzed by anyone but its author.  Do not");
     std::println("use it where security matters.");
@@ -225,8 +223,7 @@ print_usage()
     std::println("                        produced it.  The output size is inferred from the");
     std::println("                        digest length.  Keyed digests verify only with the same");
     std::println("                        --key-file.  Empty lines and lines starting with '#' are");
-    std::println("                        ignored.  An improperly formatted line, such as one");
-    std::println("                        containing a control character, fails the run.");
+    std::println("                        ignored.  An improperly formatted line fails the run.");
 
     std::println("  --chunk-size=BYTES");
     std::println("                        Specify the size of a tree chunk.  Different chunk sizes");
@@ -237,8 +234,7 @@ print_usage()
 
     std::println("  --custom=STRING");
     std::println("                        Specify the customization string of the Castella");
-    std::println("                        DuplexTree object.  It must not contain a control");
-    std::println("                        character (a byte below 0x20, or 0x7F).");
+    std::println("                        DuplexTree object.");
     std::println("                        (default={})",
                  quote_shell_always(default_customization_str));
 
@@ -250,8 +246,7 @@ print_usage()
                  key_size_max);
     std::println("                        MAC follows the KMAC structure at tree scale, so MACs of");
     std::println("                        different sizes are unrelated.  The key never appears in");
-    std::println("                        the output.  FILE's name must not contain a control");
-    std::println("                        character.  See --check.");
+    std::println("                        the output.  See --check.");
 
     std::println("  --no-mmap");
     std::println("                        Do not use memory mapping to read FILE.");
@@ -318,6 +313,14 @@ print_usage()
     std::println("");
     std::println("  > castella (chunk-size=C,custom=S,rounds=R,suffix=B) 'FILE' = digest");
     std::println("  > digest  'FILE'");
+    std::println("");
+
+    std::println("Control characters:");
+    std::println("");
+    std::println("  A control character is a byte below 0x20, or 0x7F.  None may appear in a");
+    std::println("  digest line, so a FILE name or a --custom string containing one is refused,");
+    std::println("  and --check treats a line containing one as improperly formatted.  A");
+    std::println("  --key-file name containing one is refused too.");
     std::println("");
 
     std::println("*See Also*");

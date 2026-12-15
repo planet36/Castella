@@ -125,6 +125,13 @@ consume_int(std::string_view& s, const int min, const int max, int& value) noexc
 * in which every embedded single quote is encoded as <code>'\''</code>
 * (close, escaped quote, reopen).
 *
+* Decoding only removes quoting, so every byte appended to \a out also appears
+* in \a s.  \c run_check_files relies on that.  It refuses a line holding a
+* control character before parsing it, so its filter sees only the line, never
+* a decoded field.  An escape that builds a byte from other characters, as
+* `\n` or `\x00` would, could put a control character into a path that passed
+* the filter.
+*
 * \param s the input, with the quoted string removed from its front on success
 * \param out the decoded string is appended to it
 * \retval true a complete quoted string was consumed
@@ -269,7 +276,8 @@ run_check_files(const std::vector<std::string>& checkfile_paths,
             // line, so a line holding one is malformed, however it would parse.
             // That keeps such bytes out of the OK and FAILED output.  It also
             // keeps a NUL in a path from making open() read a shorter path than
-            // the one printed.
+            // the one printed.  The check covers the parsed fields too, because
+            // consume_shell_quoted only removes quoting.
             if (contains_control_char(line))
             {
                 ++totals.num_malformed;

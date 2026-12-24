@@ -31,7 +31,8 @@
         if (!(__VA_ARGS__))                                              \
         {                                                                \
             std::println(stderr, "{}:{}: {}: Assertion `{}' failed.",    \
-                         __FILE__, __LINE__, __func__, #__VA_ARGS__);    \
+                         __FILE__, __LINE__, __PRETTY_FUNCTION__,        \
+                         #__VA_ARGS__);                                  \
             std::abort();                                                \
         }                                                                \
     }                                                                    \

@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: Steven Ward
 // SPDX-License-Identifier: MPL-2.0
 
+#include "always_assert.hpp"
 #include "as_byte_span.hpp"
 #include "get_num_threads.hpp"
 
 #include <algorithm>
 #include <array>
 #include <benchmark/benchmark.h> // https://github.com/google/benchmark
-#include <cassert>
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
@@ -176,10 +176,10 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
             copy_bytes_into_ranges_n (src_span, dst_span_4);
             copy_bytes_into_memcpy   (src_span, dst_span_5);
 
-            assert(result_1 == result_2);
-            assert(result_1 == result_3);
-            assert(result_1 == result_4);
-            assert(result_1 == result_5);
+            ALWAYS_ASSERT(result_1 == result_2);
+            ALWAYS_ASSERT(result_1 == result_3);
+            ALWAYS_ASSERT(result_1 == result_4);
+            ALWAYS_ASSERT(result_1 == result_5);
         }
     }
 

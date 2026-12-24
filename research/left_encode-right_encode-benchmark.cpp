@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Steven Ward
 // SPDX-License-Identifier: MPL-2.0
 
+#include "always_assert.hpp"
 #include "as_byte_span.hpp"
 #include "byte_width.hpp"
 #include "encode.hpp"
@@ -9,7 +10,6 @@
 
 #include <algorithm>
 #include <benchmark/benchmark.h> // https://github.com/google/benchmark
-#include <cassert>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -281,12 +281,12 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
             const auto l_enc_bytes_4 = left_encode_4(len);
             const auto l_enc_bytes_5 = left_encode(len);
 
-            assert(l_enc_bytes_1 == l_enc_bytes_2);
+            ALWAYS_ASSERT(l_enc_bytes_1 == l_enc_bytes_2);
 #if defined(__cpp_lib_ranges_concat)
-            assert(l_enc_bytes_1 == l_enc_bytes_3);
+            ALWAYS_ASSERT(l_enc_bytes_1 == l_enc_bytes_3);
 #endif
-            assert(std::ranges::equal(l_enc_bytes_1, l_enc_bytes_4));
-            assert(std::ranges::equal(l_enc_bytes_1, l_enc_bytes_5));
+            ALWAYS_ASSERT(std::ranges::equal(l_enc_bytes_1, l_enc_bytes_4));
+            ALWAYS_ASSERT(std::ranges::equal(l_enc_bytes_1, l_enc_bytes_5));
 
             const auto r_enc_bytes_1 = right_encode_1(len);
             const auto r_enc_bytes_2 = right_encode_2(len);
@@ -296,12 +296,12 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
             const auto r_enc_bytes_4 = right_encode_4(len);
             const auto r_enc_bytes_5 = right_encode(len);
 
-            assert(r_enc_bytes_1 == r_enc_bytes_2);
+            ALWAYS_ASSERT(r_enc_bytes_1 == r_enc_bytes_2);
 #if defined(__cpp_lib_ranges_concat)
-            assert(r_enc_bytes_1 == r_enc_bytes_3);
+            ALWAYS_ASSERT(r_enc_bytes_1 == r_enc_bytes_3);
 #endif
-            assert(std::ranges::equal(r_enc_bytes_1, r_enc_bytes_4));
-            assert(std::ranges::equal(r_enc_bytes_1, r_enc_bytes_5));
+            ALWAYS_ASSERT(std::ranges::equal(r_enc_bytes_1, r_enc_bytes_4));
+            ALWAYS_ASSERT(std::ranges::equal(r_enc_bytes_1, r_enc_bytes_5));
         }
     }
 

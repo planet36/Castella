@@ -40,6 +40,7 @@
 
 #if defined(__x86_64__) && defined(__VAES__) && defined(__AVX2__)
 
+#include "always_assert.hpp"
 #include "aes_enc.hpp"
 #include "castella-duplex.hpp"
 #include "castella-permute.hpp"
@@ -50,7 +51,6 @@
 
 #include <array>
 #include <benchmark/benchmark.h> // https://github.com/google/benchmark
-#include <cassert>
 #include <cstdlib>
 #include <type_traits>
 #include <utility>
@@ -193,7 +193,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
         auto result_vaes = state_a;
         aes_enc_arr_generic(result_generic, keys);
         aes_enc_arr_paircast(result_vaes, keys);
-        assert(simd_arr_equal(result_generic, result_vaes));
+        ALWAYS_ASSERT(simd_arr_equal(result_generic, result_vaes));
 
         // Each lane of the broadcast x2 overload must match its
         // independently transformed state.
@@ -204,8 +204,8 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
         Castella::arr_blocks<N> lane_a{};
         Castella::arr_blocks<N> lane_b{};
         unpack_states(state_x2, lane_a, lane_b);
-        assert(simd_arr_equal(lane_a, result_vaes));
-        assert(simd_arr_equal(lane_b, result_b));
+        ALWAYS_ASSERT(simd_arr_equal(lane_a, result_vaes));
+        ALWAYS_ASSERT(simd_arr_equal(lane_b, result_b));
 
         // The folded overload with the folded round constants must match
         // the unfolded transform after unfolding.
@@ -221,7 +221,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
             unfolded[j] = _mm256_extracti128_si256(state_folded[j], 0);
             unfolded[j + N / 2] = _mm256_extracti128_si256(state_folded[j], 1);
         }
-        assert(simd_arr_equal(unfolded, result_vaes));
+        ALWAYS_ASSERT(simd_arr_equal(unfolded, result_vaes));
     }
 
     // }}}

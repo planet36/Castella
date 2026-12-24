@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: Steven Ward
 // SPDX-License-Identifier: MPL-2.0
 
+#include "always_assert.hpp"
 #include "aes_enc.hpp"
 #include "get_num_threads.hpp"
 #include "simd_equal.hpp"
 #include "simd_types.hpp"
 
 #include <benchmark/benchmark.h> // https://github.com/google/benchmark
-#include <cassert>
 #include <cstdlib>
 #include <string>
 
@@ -261,16 +261,16 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
         repeat_for_each_cast_t_param<AES_NUM_ROUNDS>(result_8);
 #endif
 
-        assert(simd_arr_equal(result_1, result_2));
+        ALWAYS_ASSERT(simd_arr_equal(result_1, result_2));
 #if defined(__x86_64__) && defined(__VAES__)
-        assert(simd_arr_equal(result_1, result_3));
-        assert(simd_arr_equal(result_1, result_4));
+        ALWAYS_ASSERT(simd_arr_equal(result_1, result_3));
+        ALWAYS_ASSERT(simd_arr_equal(result_1, result_4));
 #endif
-        assert(simd_arr_equal(result_1, result_5));
-        assert(simd_arr_equal(result_1, result_6));
+        ALWAYS_ASSERT(simd_arr_equal(result_1, result_5));
+        ALWAYS_ASSERT(simd_arr_equal(result_1, result_6));
 #if defined(__x86_64__) && defined(__VAES__)
-        assert(simd_arr_equal(result_1, result_7));
-        assert(simd_arr_equal(result_1, result_8));
+        ALWAYS_ASSERT(simd_arr_equal(result_1, result_7));
+        ALWAYS_ASSERT(simd_arr_equal(result_1, result_8));
 #endif
     }
 

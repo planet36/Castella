@@ -43,6 +43,7 @@
 #if (defined(__x86_64__) && defined(__AES__)) || \
     (defined(__aarch64__) && defined(__ARM_FEATURE_AES))
 
+#include "always_assert.hpp"
 #include "castella-permute.hpp"
 #include "cch.hpp"
 #include "get_num_threads.hpp"
@@ -51,7 +52,6 @@
 
 #include <array>
 #include <benchmark/benchmark.h> // https://github.com/google/benchmark
-#include <cassert>
 #include <cstddef>
 #include <cstdlib>
 #include <format>
@@ -317,7 +317,7 @@ self_check()
 
     for (int i = 0; i < N; ++i)
     {
-        assert(simd_arr_equal(seq.states[i], inter.states[i]));
+        ALWAYS_ASSERT(simd_arr_equal(seq.states[i], inter.states[i]));
     }
 }
 

@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: Steven Ward
 // SPDX-License-Identifier: MPL-2.0
 
+#include "always_assert.hpp"
 #include "as_byte_span.hpp"
 #include "get_num_threads.hpp"
 
 #include <algorithm>
 #include <array>
 #include <benchmark/benchmark.h> // https://github.com/google/benchmark
-#include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
@@ -221,12 +221,12 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
             const auto result_6 = squeeze_bytes_6(state, n);
             const auto result_7 = squeeze_bytes_7(state, n);
 
-            assert(result_1 == result_2);
-            assert(result_1 == result_3);
-            assert(result_1 == result_4);
-            assert(result_1 == result_5);
-            assert(result_1 == result_6);
-            assert(result_1 == result_7);
+            ALWAYS_ASSERT(result_1 == result_2);
+            ALWAYS_ASSERT(result_1 == result_3);
+            ALWAYS_ASSERT(result_1 == result_4);
+            ALWAYS_ASSERT(result_1 == result_5);
+            ALWAYS_ASSERT(result_1 == result_6);
+            ALWAYS_ASSERT(result_1 == result_7);
         }
     }
 

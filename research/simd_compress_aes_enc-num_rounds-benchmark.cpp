@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: Steven Ward
 // SPDX-License-Identifier: MPL-2.0
 
+#include "always_assert.hpp"
 #include "get_num_threads.hpp"
 #include "simd_compress.hpp"
 #include "simd_equal.hpp"
 
 #include <benchmark/benchmark.h> // https://github.com/google/benchmark
-#include <cassert>
 #include <cstdlib>
 
 template <typename T>
@@ -79,9 +79,9 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
             const auto result_aes_enc_r3_ba = simd_compress_aes_enc_r3(b, a);
             const auto result_aes_enc_r4_ba = simd_compress_aes_enc_r4(b, a);
 
-            assert(!simd_equal(result_aes_enc_r2_ab, result_aes_enc_r2_ba));
-            assert(!simd_equal(result_aes_enc_r3_ab, result_aes_enc_r3_ba));
-            assert(!simd_equal(result_aes_enc_r4_ab, result_aes_enc_r4_ba));
+            ALWAYS_ASSERT(!simd_equal(result_aes_enc_r2_ab, result_aes_enc_r2_ba));
+            ALWAYS_ASSERT(!simd_equal(result_aes_enc_r3_ab, result_aes_enc_r3_ba));
+            ALWAYS_ASSERT(!simd_equal(result_aes_enc_r4_ab, result_aes_enc_r4_ba));
         }
 
 #if defined(__x86_64__) && defined(__VAES__)
@@ -106,9 +106,9 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
             const auto result_aes_enc_r3_ba = simd_compress_aes_enc_r3(b, a);
             const auto result_aes_enc_r4_ba = simd_compress_aes_enc_r4(b, a);
 
-            assert(!simd_equal(result_aes_enc_r2_ab, result_aes_enc_r2_ba));
-            assert(!simd_equal(result_aes_enc_r3_ab, result_aes_enc_r3_ba));
-            assert(!simd_equal(result_aes_enc_r4_ab, result_aes_enc_r4_ba));
+            ALWAYS_ASSERT(!simd_equal(result_aes_enc_r2_ab, result_aes_enc_r2_ba));
+            ALWAYS_ASSERT(!simd_equal(result_aes_enc_r3_ab, result_aes_enc_r3_ba));
+            ALWAYS_ASSERT(!simd_equal(result_aes_enc_r4_ab, result_aes_enc_r4_ba));
         }
 #endif
     }

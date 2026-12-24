@@ -3,12 +3,12 @@
 
 #if defined(__x86_64__) && defined(__VAES__)
 
+#include "always_assert.hpp"
 #include "get_num_threads.hpp"
 #include "simd_equal.hpp"
 
 #include <array>
 #include <benchmark/benchmark.h> // https://github.com/google/benchmark
-#include <cassert>
 #include <cstdlib>
 #include <cstring>
 #include <immintrin.h>
@@ -153,8 +153,8 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
             aes_enc_arr(result_3, round_key_256);
         }
 
-        assert(simd_arr_equal(result_1, result_2));
-        assert(std::memcmp(std::data(result_1), std::data(result_3), sizeof(result_1)) == 0);
+        ALWAYS_ASSERT(simd_arr_equal(result_1, result_2));
+        ALWAYS_ASSERT(std::memcmp(std::data(result_1), std::data(result_3), sizeof(result_1)) == 0);
     }
 
     // }}}

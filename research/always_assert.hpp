@@ -22,7 +22,7 @@
 *
 * It is a macro rather than a function, so that a failure names the expression
 * rather than the parameter.  It is variadic, so that a comma inside a template
-* argument list does not split the expression.
+* argument list or a braced initializer does not split the expression.
 */
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define ALWAYS_ASSERT(...)                                               \

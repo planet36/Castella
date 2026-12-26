@@ -235,9 +235,9 @@ def totalizer_self_test(max_vars: int = 5) -> None:
     Everything here is built in a private z3 context, so the declarations do
     not reach the global one the search uses, where they would shift z3's
     default variable order and thus which model it returns.  Leaving them
-    global moved the r=1 cluster from 1048 characteristics to 1354.  Both are
-    valid complete enumerations of their own differential, but a self-test
-    must not stop the recorded figure from reproducing.
+    global moved the r=1 cluster from 837 characteristics to 864 under z3
+    5.3.3.  Both are valid complete enumerations of their own differential,
+    but a self-test must not stop the recorded figure from reproducing.
     """
     ctx = z3.Context()
 
@@ -941,7 +941,7 @@ def cluster_estimate(num_blocks: int, num_rounds: int, pattern: Pattern,
         # An enumeration whose count is unknown in advance is otherwise
         # silent for its whole budget, so a stall and steady progress look
         # alike from outside.  Rate-limited rather than one line per trail,
-        # which keeps r = 1's 1048-trail run as quiet as it was.
+        # so r = 1's 837-trail run prints three lines rather than 837.
         now = time.monotonic()
         if now - last_report >= PROGRESS_INTERVAL_S:
             print(f"cluster: {len(weights)} trails so far, latest weight "

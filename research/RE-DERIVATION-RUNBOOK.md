@@ -212,18 +212,18 @@ Output is line-buffered, so a long run redirected to a file can be watched with 
 
 ```bash
 cd research
-python3 permute-trail-search.py -r 1 --patterns 1 -t 600 --cluster 5000            # 56 s,  99 MB; weight 54 proven + cluster 1048 / 2^-51.66
+python3 permute-trail-search.py -r 1 --patterns 1 -t 600 --cluster 5000            # 4.3 min, 131 MB (z3 5.3.3); weight 54 proven + cluster 837 / 2^-51.75
 python3 permute-trail-search.py -r 2 --patterns 1 -t 600 --no-minimize --print-trail -M 4000  # 38 s, 291 MiB (2026-10-18); weight 302
 python3 permute-trail-search.py -r 3 --patterns 1 -t 600 --no-minimize --print-trail -M 4000  # weight 903 against A=129
 python3 permute-trail-search.py -r 4 --patterns 1 -t 900 --no-minimize --print-trail -M 4000  # weight 1154 against A=165
 python3 permute-trail-search.py -r 5 --patterns 1 -t 3300 --no-minimize -M 4000    # 55m, stage A times out with no result
 
 # Soundness gate for --fresh-instances, at r = 1, the one round count where the
-# enumeration closes.  It must return the SAME 1048 trails as the r = 1 command above
-# and report complete.  Budget 2.2 h, because the flag rebuilds the model per trail.
-# That rebuild is why the flag is required above r = 1 and costly at r = 1 (README.md's
-# notes compare the two).  Run this when the flag's behavior is in doubt, never as part
-# of a routine refresh.
+# enumeration closes.  It must return the SAME 837 trails as the r = 1 command above
+# and report complete.  Budget 1.3 h (z3 5.3.3), because the flag rebuilds the model
+# per trail.  That rebuild is why the flag is required above r = 1 and costly at r = 1
+# (README.md's notes compare the two).  Run this when the flag's behavior is in doubt,
+# never as part of a routine refresh.
 python3 permute-trail-search.py -r 1 --patterns 1 -t 600 --encoding rows \
     --cluster 5000 --fresh-instances --cluster-time-limit 12000
 

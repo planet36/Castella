@@ -424,8 +424,8 @@ optimum, so what a tighter ceiling would buy is characterization, not margin.
    flagged in SPEC.md itself).
 
    **DONE at r = 1, and that is the only round count where it produced a number.**  The
-   1-round optimum's full differential enumerates to 1048 characteristics, raising its
-   probability from 2^−54 to 2^−51.7, so first-order clustering costs about 2 bits, which is
+   1-round optimum's full differential enumerates to 837 characteristics, raising its
+   probability from 2^−54 to 2^−51.8, so first-order clustering costs about 2 bits, which is
    immaterial against the per-two-round floor.  Above r = 1, every shell enumeration ran out
    of clock `INCOMPLETE`, so the `DP(differential | pattern)` figures they print bound
    nothing and are recorded only as figures to discard (research/README.md).  A clustering

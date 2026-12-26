@@ -784,11 +784,11 @@ A bracket needs a **proven** _A_ for its floor, and every round count in the tab
 | 3 | 9 | **129** (solved, was ~~133~~) | 2<sup>−774</sup> | 2<sup>−823</sup> | [774, 823] — ceiling from a shell enumeration at the descent's own cap |
 | 4 | 12 | **165** (solved, was ~~225~~) | 2<sup>−990</sup> | 2<sup>−1123</sup> | [990, 1123] — ceiling from a shell enumeration at the descent's own cap |
 | 5 | 15 | **234** (solved, was ~~243~~) | 2<sup>−1404</sup> | 2<sup>−1602</sup> | [1404, 1602] — from an imported MILP pattern, which stage A still cannot find, with the ceiling from a shell enumeration |
-| 6 | 18 | **270** (solved, was ~~290~~) | 2<sup>−1620</sup> | 2<sup>−1856</sup> | [1620, 1856] — imported pattern, descent then enumeration, as at _r_ = 5 |
-| 7 | 21 | **354** (solved) | 2<sup>−2124</sup> | 2<sup>−2447</sup> | [2124, 2447] — imported pattern, descent then enumeration, as at _r_ = 5 |
+| 6 | 18 | **270** (solved, was ~~290~~) | 2<sup>−1620</sup> | 2<sup>−1855</sup> | [1620, 1855] — imported pattern, descent then enumeration, as at _r_ = 5 |
+| 7 | 21 | **354** (solved) | 2<sup>−2124</sup> | 2<sup>−2446</sup> | [2124, 2446] — imported pattern, descent then enumeration, as at _r_ = 5 |
 | 8 | 24 | **390** (solved) | 2<sup>−2340</sup> | 2<sup>−2699</sup> | [2340, 2699] — imported pattern, descent then enumeration, as at _r_ = 5 |
 
-Every round count has both ends and every floor is **solved**, so the remaining width is entirely the trail search's: 359 bits at _r_ = 8, 323 at _r_ = 7, 236 at _r_ = 6, 198 at _r_ = 5, 133 at _r_ = 4, 49 at _r_ = 3, and 23 at _r_ = 2.  Every one of those ceilings has been through both a shell descent and a shell enumeration, so the widths are measured on the same footing.  The width grows smoothly with _r_ rather than jumping where the import takes over, which is mild evidence that the imported-pattern ceilings are no worse in kind than the searched ones.
+Every round count has both ends and every floor is **solved**, so the remaining width is entirely the trail search's: 359 bits at _r_ = 8, 322 at _r_ = 7, 235 at _r_ = 6, 198 at _r_ = 5, 133 at _r_ = 4, 49 at _r_ = 3, and 23 at _r_ = 2.  Every one of those ceilings has been through both a shell descent and a shell enumeration, so the widths are measured on the same footing.  The width grows smoothly with _r_ rather than jumping where the import takes over, which is mild evidence that the imported-pattern ceilings are no worse in kind than the searched ones.
 
 Neither lever flattened that growth.  Between them, they took 18 to 31 bits off each round count fairly evenly, so the deepest round counts remain the loosest, with more trail there to be wrong about.  The _r_ = 4 width once read 325 against a superadditive floor of 828, and solving _A_(4) = 165 raised that floor to 990 and halved the apparent gap, which is what mistaking a loose floor for the trail's slack costs.  Every floor is far past 2<sup>−256</sup>.
 
@@ -893,11 +893,11 @@ These were the first bracketed _r_ = 5 results at any width.  They bound the nar
 
   The 1633 is one pattern's realizable weight, the best of nine `--random-seed` values (1633–1638, the winner at seed 5).  So it is neither proven minimal for that pattern nor minimal over the other patterns achieving 234 boxes, and lighter _r_ = 5 trails exist inside that very pattern.  The shell descent reached **1603**, 30 bits lighter, without changing pattern or seed, and enumerating the shell it stopped in, rather than probing below it, turned up a characteristic at **1602**.  Stage B needed **7.2 s** at seed 5 (5.9 s for the 1636 at seed 0), less than _r_ = 3's 8.2 s, which is the clearest evidence that the bit level was never the obstacle.
 
-  **The same import then bracketed _r_ = 6, 7, and 8** at [1620, 1887], [2124, 2473], and [2340, 2725].  A shell descent and then a shell enumeration have since tightened all three to **[1620, 1856]**, **[2124, 2447]**, and **[2340, 2699]**.  The caveats and the division of labor are the same.  Every MILP closed proven-optimal, every imported pattern was realizable at bit level, and stage B took 7.6 s, 11 s, and 14 s respectively, so nothing about the difficulty grew where it was expected to.
+  **The same import then bracketed _r_ = 6, 7, and 8** at [1620, 1887], [2124, 2473], and [2340, 2725].  A shell descent and then a shell enumeration have since tightened all three to **[1620, 1855]**, **[2124, 2446]**, and **[2340, 2699]**.  The caveats and the division of labor are the same.  Every MILP closed proven-optimal, every imported pattern was realizable at bit level, and stage B took 7.6 s, 11 s, and 14 s respectively, so nothing about the difficulty grew where it was expected to.
 
   **The imported patterns are one structural family.**  Written as active S-boxes per layer, _r_ = 6 is `[4,16,4,1,4,16,4,16,64,16,64,16,4,16,4,1,4,16]`, and _r_ = 7 and _r_ = 8 are that exact sequence **extended**, by `[4,16,64]` and then `[16,4,16]`, while _r_ = 5 shares only its first 13 layers before diverging.  All four carry exactly **two** single-active-S-box waists, where the whole differential funnels through one byte.  So the MILP is finding one attack shape at every depth and paying for the extra layers, which is why _A_ grows by an alternating +36, +84, +36 rather than smoothly.
 
-  **Seed sweeps are close to exhausted as a lever.**  Eleven or twelve seeds per round count moved the ceiling by 0 bits at _r_ = 6 and 2 at _r_ = 7, and produced a three-way tie at _r_ = 8.  The shell descent then moved _r_ = 6 by 30 bits, _r_ = 7 by 25, and _r_ = 8 by 20, over the very trails those sweeps had settled on.  Enumerating the shells it stopped in paid a further 1, 1, and 6.  The two levers are not substitutes, since seeds were spent and the shell still paid.
+  **Seed sweeps are close to exhausted as a lever.**  Eleven or twelve seeds per round count moved the ceiling by 0 bits at _r_ = 6 and 2 at _r_ = 7, and produced a three-way tie at _r_ = 8.  The shell descent then moved _r_ = 6 by 30 bits, _r_ = 7 by 25, and _r_ = 8 by 20, over the very trails those sweeps had settled on.  Enumerating the shells it stopped in paid a further 2, 2, and 6.  The two levers are not substitutes, since seeds were spent and the shell still paid.
 
   **Each descent stopped at a satisfied cap, and enumerating that cap then bought a little more.**  Each cap named here is the lightest that came back `sat`.  The caps just below it that returned `unknown` bound nothing mathematically but show where to spend the next hour.
 
@@ -906,7 +906,7 @@ These were the first bracketed _r_ = 5 results at any width.  They bound the nar
   * At _r_ = 7, it stepped 2473 → 2463 → 2453 → **2448** at _K_ = −25, with cap 2423 timing out.
   * At _r_ = 8, it stepped 2725 → 2715 → **2705** at _K_ = −20, with cap 2685 timing out in a separate probe on 2026-08-06.
 
-  **Enumerating each of those satisfied caps, rather than probing below it, gave up something lighter every time**: 1602, 1856, 2447, and 2699.  So the boundaries are **(1593, 1602]**, **(1842, 1856]**, **(2423, 2447]**, and **(2685, 2699]**, and the ceilings in the table above are the enumerations', not the descents'.
+  **Enumerating each of those satisfied caps, rather than probing below it, gave up something lighter every time**: 1602, 1855, 2446, and 2699.  So the boundaries are **(1593, 1602]**, **(1842, 1855]**, **(2423, 2446]**, and **(2685, 2699]**, and the ceilings in the table above are the enumerations', not the descents'.
 
   Read the timed-out ends as the _r_ = 3 bullet above does.  Cap 824 timed out at 3600 s and then solved in 23.2 min at 14,400 s, and cap 823 timed out twice, once with the full 14,400 s, before an enumeration of the shell above it realized it.  A timed-out cap at these depths is as likely to be a budget artifact as a wall.
 
@@ -975,8 +975,8 @@ The cap-294 run is nonetheless where the round count's **293** ceiling came from
 | 3 | 824 | 5 | 823:1, 824:4 | 824 → **823** |
 | 4 | 1125 | 7 | 1123:1, 1124:3, 1125:3 | 1125 → **1123** |
 | 5 | 1603 | 2 | 1602:1, 1603:1 | 1603 → **1602** |
-| 6 | 1857 | 7 | 1856:3, 1857:4 | 1857 → **1856** |
-| 7 | 2448 | 9 | 2447:2, 2448:7 | 2448 → **2447** |
+| 6 | 1857 | 7 | 1856:3, 1857:4 | 1857 → 1856 → **1855** |
+| 7 | 2448 | 9 | 2447:2, 2448:7 | 2448 → 2447 → **2446** |
 | 8 | 2705 | 5 | 2699:1, 2702:1, 2704:1, 2705:2 | 2705 → **2699** |
 
 Three things in that table are worth more than the 1–6 bits each.  **The yield beat what _r_ = 2 predicted.**  There, 128 of 133 trails sat on the cap and only 5 fell below, about 4%, while here 1 of 5, 4 of 7, 1 of 2, 3 of 7, 2 of 9, and 3 of 5 did.  **The best trail arrived _last_ at three of the six**, since _r_ = 3, _r_ = 5, and _r_ = 8 were each still improving when the clock stopped them, which looked budget-limited.
@@ -985,7 +985,7 @@ Three things in that table are worth more than the 1–6 bits each.  **The yield
 
 The three 4 h re-runs reproduced this table's histograms trail for trail, so at that budget the recipe is deterministic and these ceilings regenerate from `permute-trail-ceilings.bash`.  None of that makes the lever exhausted, since every shell is still `INCOMPLETE` and an `unknown` never bounds anything, but a longer budget is no longer a reason to expect movement.
 
-These differentials sit far above their floors (236 bits at _r_ = 6 against 23 at _r_ = 2), so the shell at the cap is thick with distinct characteristics, and the cap-bunching that makes a stopped enumeration worthless for a DP sum is what leaves them unfound by a probe.
+These differentials sit far above their floors (235 bits at _r_ = 6 against 23 at _r_ = 2), so the shell at the cap is thick with distinct characteristics, and the cap-bunching that makes a stopped enumeration worthless for a DP sum is what leaves them unfound by a probe.
 
 **Every one of the six hit the 4 h limit with the shell `INCOMPLETE`**, which costs a ceiling nothing, since a found trail stands however the run ends.  But it means the `DP(differential | pattern)` figure each run prints on its way out bounds nothing.  Those figures are 2<sup>−821.42</sup>, 2<sup>−1121.30</sup>, 2<sup>−1601.42</sup>, 2<sup>−1853.68</sup>, 2<sup>−2444.54</sup>, and 2<sup>−2698.75</sup>, listed only so they are recognizable as the figures to discard.
 
@@ -995,7 +995,7 @@ These differentials sit far above their floors (236 bits at _r_ = 6 against 23 a
 
 Like the MILP section, this covers differential (and, symmetrically, linear) characteristics and their first-order clustering only.  It says nothing about rebound / start-from-the-middle attacks, invariant subspaces, algebraic degree, or other structural distinguishers.  The reduced-round instances (_r_ = 1, 2, 3, 4, 5) are validation and calibration points, not security statements.  No security is claimed at any of them (`R*` is 8), and at _r_ = 1, 2 full bit diffusion is not even reached (`NUM_ROUNDS_MIN<16>()` = 3).
 
-**Every round count from _r_ = 1 to _r_ = 8 is bracketed, and every floor is a solved optimum**, a range that covers every shipped round count.  The _r_ = 3 … _r_ = 8 brackets ([774, 823], [990, 1123], [1404, 1602], [1620, 1856], [2124, 2447], and [2340, 2699]) all rest on solved _A_.
+**Every round count from _r_ = 1 to _r_ = 8 is bracketed, and every floor is a solved optimum**, a range that covers every shipped round count.  The _r_ = 3 … _r_ = 8 brackets ([774, 823], [990, 1123], [1404, 1602], [1620, 1855], [2124, 2446], and [2340, 2699]) all rest on solved _A_.
 
 Every ceiling is a found trail, the lightest characteristic a shell descent and then an enumeration of the shell it stopped in reached inside one pinned differential.  None is a proven minimum, since the minimization loop has never completed above _r_ = 1, so no upper end is tight.  (Refutations *have* completed above _r_ = 1 since 2026-08-03, but only with an input/output differential pinned, which bounds that differential rather than the pattern, so no ceiling rests on one.)
 
@@ -1023,7 +1023,7 @@ python3 permute-trail-search.py --self-test          # S-box/DDT/aesenc checks, 
 * `-t` is the per-solver-call time limit.  No minimization has ever finished at _r_ ≥ 2.  _r_ = 2 returns `unknown` under `witness` to 60 min, `rows` to 30 min, and a totalizer weight bound to 30 min, and _r_ = 3 and _r_ = 4 returned `unknown: canceled` after 1200 s, leaving 903 and 1154 standing.  Across the _r_ = 3 seed runs, **31 attempts at 600 s each produced 0 improvements**.  At _r_ = 2, that is a failure to *find*, not only to refute (see the _r_ = 2 bullet).  So 302, 841, and 1151 are the best trails *found*, not proven minima, and the shell levers have since gone below all three, to 293, 823, and 1123.  Which trail a run finds varies (302, 312, 313, 314, and 315 have all come back at _r_ = 2).
 * **To tighten a ceiling, sweep for a good trail and then descend its shell, and never spend the budget on minimization.**  Given ~20 minutes each on the same instance, minimizing pattern 1 at _r_ = 3 moved the ceiling by **0 bits** while an 8-pattern sweep moved it by **12** (903 → 891).  Raising the request to 16 patterns and sweeping eight seeds in parallel moved it a further **45** (891 → 846), and 32 patterns over nine fresh seeds a further **5** (846 → 841).  The two sweep levers compose, since they diversify different things (which pattern is asked for, and which assignment within it is returned first).
 
-  **The shell is the stronger lever at every round count measured.**  At _r_ = 2, bisecting the cap over the trail the search already found took the ceiling from 302 to **294**, and *enumerating* one already-satisfied shell took it to **293**.  At _r_ = 3 … _r_ = 8, the shell moved every ceiling: 841 → **823**, 1151 → **1123**, 1633 → **1602**, 1887 → **1856**, 2473 → **2447**, and 2725 → **2699**, 18 to 31 bits each, against the 5 bits _r_ = 3's 5.5-hour nine-seed `--patterns 32` sweep had bought.
+  **The shell is the stronger lever at every round count measured.**  At _r_ = 2, bisecting the cap over the trail the search already found took the ceiling from 302 to **294**, and *enumerating* one already-satisfied shell took it to **293**.  At _r_ = 3 … _r_ = 8, the shell moved every ceiling: 841 → **823**, 1151 → **1123**, 1633 → **1602**, 1887 → **1855**, 2473 → **2446**, and 2725 → **2699**, 18 to 32 bits each, against the 5 bits _r_ = 3's 5.5-hour nine-seed `--patterns 32` sweep had bought.
 
   The two levers vary different axes.  A sweep changes *which pattern and which differential* is examined, while the shell asks for a lighter characteristic *inside the one already in hand*, so a narrow spread across seeds says nothing about the slack under a single trail.  Where seeds are exhausted (_r_ = 6, 7) the shell is the only lever left.
 

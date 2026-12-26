@@ -33,12 +33,15 @@
 #     3      841       824        823
 #     4     1151      1125       1123
 #     5     1633      1603       1602
-#     6     1887      1857       1856
-#     7     2473      2448       2447
+#     6     1887      1857       1855*
+#     7     2473      2448       2446*
 #     8     2725      2705       2699
-# The enumerations all ran out of clock with their shells INCOMPLETE.  That
-# costs a CEILING nothing, since any trail below the cap is itself the result,
-# but it voids the DP(differential | pattern) sum each one prints.
+# The two starred ceilings are the 2026-12-26 z3 5.3.3 re-run's, whose sweeps found 1886
+# and 2475 instead, so those rows mix the two versions.
+#
+# The enumerations all ran out of clock with their shells INCOMPLETE.  That costs a
+# CEILING nothing, since any trail below the cap is itself the result, but it voids the
+# DP(differential | pattern) sum each one prints.
 #
 # Three of the six, at r = 3, 5, and 8, returned their best trail LAST, which
 # looked budget-limited.  Re-running all six on 2026-08-08, three of them at

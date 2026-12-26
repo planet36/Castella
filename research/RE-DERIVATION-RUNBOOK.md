@@ -316,10 +316,13 @@ bash permute-trail-ceilings.bash -n -e 6          # print the command instead of
 #   3  -A 129                                 11      13      -17    841     824    823
 #   4  -A 165                                  2      11      -26   1151    1125   1123
 #   5  --pattern-file patterns/pat-r5.json     5     inert    -30   1633    1603   1602
-#   6  --pattern-file patterns/pat-r6.json     2     inert    -30   1887    1857   1856
-#   7  --pattern-file patterns/pat-r7.json     8     inert    -25   2473    2448   2447
+#   6  --pattern-file patterns/pat-r6.json     2     inert    -30   1887    1857   1855
+#   7  --pattern-file patterns/pat-r7.json     8     inert    -25   2473    2448   2446
 #   8  --pattern-file patterns/pat-r8.json     1     inert    -20   2725    2705   2699
-# The `enum` column is the recorded ceiling.  At r = 3 and r = 4 --patterns N means
+# The `enum` column is the recorded ceiling.  Its r = 6 and r = 7 entries come from the
+# 2026-12-26 re-run under z3 5.3.3, whose sweeps found 1886 and 2475 rather than the
+# 1887 and 2473 in the `sweep` column, so those two rows mix the two z3 versions.  At
+# r = 3 and r = 4 --patterns N means
 # "stop at the Nth pattern stage A enumerates", so it SELECTS the winning pattern
 # instead of requesting more of them.  From r = 5 up it is inert, because the file
 # holds exactly one pattern.
@@ -352,7 +355,8 @@ python3 permute-trail-search.py -r 6 --pattern-file patterns/pat-r6.json --rando
 # below it.
 #
 # It improved all six: 824 -> 823, 1125 -> 1123, 1603 -> 1602,
-# 1857 -> 1856, 2448 -> 2447, 2705 -> 2699.  r = 3 is the case to cite.  Its cap 823 had
+# 1857 -> 1856, 2448 -> 2447, 2705 -> 2699, and the 2026-12-26 re-run under z3 5.3.3
+# took r = 6 and r = 7 one bit further still, to 1855 and 2446.  r = 3 is the case to cite.  Its cap 823 had
 # timed out TWICE, once at the full 14,400 s, and the 824 shell then yielded a weight-823
 # trail, so `unknown` is never evidence of absence.
 #

@@ -28,7 +28,7 @@
 # MILP pattern at r >= 5.  Then descend, then enumerate.  See README.md in
 # this directory.
 #
-# RESULTS THIS REPRODUCES, as recorded:
+# RESULTS, as recorded:
 #     r     sweep   descent   enumeration
 #     3      841       824        823
 #     4     1151      1125       1123
@@ -45,9 +45,14 @@
 #
 # Three of the six, at r = 3, 5, and 8, returned their best trail LAST, which
 # looked budget-limited.  Re-running all six on 2026-08-08, three of them at
-# TIME_LIMIT=28800, moved NO ceiling.  Do not expect a longer budget to.  At
-# the default 14400, this script reproduces the table above trail for trail, so
-# it regenerates the recorded ceilings rather than searching for new ones.
+# TIME_LIMIT=28800, moved NO ceiling.  Do not expect a longer budget to.
+#
+# THE TABLE ABOVE IS NOT REPRODUCED TRAIL FOR TRAIL BY A CURRENT z3.  It was
+# recorded under 4.16, and 5.3.3's determinism fixes change which model z3
+# returns, so every seeded sweep lands on a different trail and every shell on
+# a different cap.  A 2026-12-26 re-run under 5.3.3 gave 869, 1125, 1607, 1855,
+# 2446, and 2703, which is where the r = 6 and r = 7 ceilings come from.  Expect
+# this script to reach a ceiling of the same quality, not to reproduce one.
 
 set -u
 

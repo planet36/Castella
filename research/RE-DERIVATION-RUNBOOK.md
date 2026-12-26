@@ -340,8 +340,9 @@ python3 permute-trail-search.py -r 6 --pattern-file patterns/pat-r6.json --rando
 #
 # Those two lines are the runs as they happened, so their budgets differ from the
 # script's defaults (-t and --cluster-time-limit 14400, -M 2500, overridable by
-# TIME_LIMIT and MEM).  The recipe itself is identical, and the script records that it
-# reproduces the table trail for trail at those defaults.  Check with
+# TIME_LIMIT and MEM).  The recipe itself is identical.  The script's header records
+# which z3 version reproduces the table and which only reaches an equivalent ceiling.
+# Check with
 # `bash permute-trail-ceilings.bash -n -d 3` rather than assuming either is stale.
 #
 # A negative shell returning UNSAT is COMPLETE for that differential.  A timeout is

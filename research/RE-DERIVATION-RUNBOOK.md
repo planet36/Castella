@@ -314,14 +314,18 @@ bash permute-trail-ceilings.bash -n -e 6          # print the command instead of
 # Without them only two of the six ceilings can be reproduced.
 #   r  pattern source                       seed  --patterns    K   sweep  descent  enum
 #   3  -A 129                                 11      13      -17    841     824    823
-#   4  -A 165                                  2      11      -26   1151    1125   1123
+#   4  -A 165                                  2      11      -30   1152    1122   1121
 #   5  --pattern-file patterns/pat-r5.json     5     inert    -30   1633    1603   1602
 #   6  --pattern-file patterns/pat-r6.json     2     inert    -30   1887    1857   1855
 #   7  --pattern-file patterns/pat-r7.json     8     inert    -25   2473    2448   2446
-#   8  --pattern-file patterns/pat-r8.json     1     inert    -20   2725    2705   2699
+#   8  --pattern-file patterns/pat-r8.json     1     inert    -29   2727    2698   2690
 # The `enum` column is the recorded ceiling.  Its r = 6 and r = 7 entries come from the
 # 2026-12-26 re-run under z3 5.3.3, whose sweeps found 1886 and 2475 rather than the
-# 1887 and 2473 in the `sweep` column, so those two rows mix the two z3 versions.  At
+# 1887 and 2473 in the `sweep` column, so those two rows mix the two z3 versions.  The
+# r = 4 and r = 8 rows are wholly z3 5.3.3, from the 2026-12-27 descent, and both need
+# -M 4000, which permute-trail-ceilings.bash sets per recipe for them (see the memory
+# note below).  The r = 3 and r = 5 rows are wholly 4.16, since under 5.3.3 the same two
+# round counts reached only 859 and 1602, which falls short and ties.  At
 # r = 3 and r = 4 --patterns N means
 # "stop at the Nth pattern stage A enumerates", so it SELECTS the winning pattern
 # instead of requesting more of them.  From r = 5 up it is inert, because the file
@@ -357,12 +361,21 @@ python3 permute-trail-search.py -r 6 --pattern-file patterns/pat-r6.json --rando
 #
 # It improved all six: 824 -> 823, 1125 -> 1123, 1603 -> 1602,
 # 1857 -> 1856, 2448 -> 2447, 2705 -> 2699, and the 2026-12-26 re-run under z3 5.3.3
-# took r = 6 and r = 7 one bit further still, to 1855 and 2446.  r = 3 is the case to cite.  Its cap 823 had
+# took r = 6 and r = 7 one bit further still, to 1855 and 2446.  On 2026-12-27 it paid
+# 1122 -> 1121 and 2698 -> 2690, the second of those 8 bits below its own cap, which is
+# the largest single gain this step has produced.  r = 3 is the case to cite.  Its cap 823 had
 # timed out TWICE, once at the full 14,400 s, and the 824 shell then yielded a weight-823
 # trail, so `unknown` is never evidence of absence.
 #
 # Give r = 5 -M 4000.  At 2500 it ends `unknown: max. memory exceeded` after ONE trail,
 # 2.4 h into its 14,400 s, so it is memory-bound rather than time-bound.
+#
+# Give r = 4 and r = 8 -M 4000 too, at the deeper caps.  On 2026-12-27 their descents at
+# 2500 ended `unknown: max. memory exceeded` after 2.8 h and 1.5 h, each with hours of
+# its 14,400 s unspent, and the identical caps at 4000 came back sat and went on to beat
+# both recorded ceilings.  ALWAYS read reason_unknown before calling a cap a wall, since
+# a memory `unknown` and a timeout `unknown` are indistinguishable by elapsed time and
+# only the second is an argument for a longer budget.
 #
 # All six ended INCOMPLETE, which costs a ceiling nothing but voids their DP sums.
 # Three returned their best trail last, which looked budget-limited, but re-running all

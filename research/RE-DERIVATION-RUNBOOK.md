@@ -612,7 +612,7 @@ it states the conclusion the figure was supporting.
 | [hash-programs/test-correctness.bash](../hash-programs/test-correctness.bash) | the assertions that pin the default `--rounds`, and three known-answer digests computed at it |
 | [permute-division-property.py](permute-division-property.py) | its docstring and `--sponge` help, which say what the sponge scan decides and where the open question starts |
 | [permute-degree-bound.py](permute-degree-bound.py) | the report's closing lines, which state the claimed round count |
-| [CLAUDE.md](../CLAUDE.md) | Key Constraints states `R*` = 8, the `floor + 3` bound on it, and the bound's value at each capacity, as instructions that get acted on, so a stale value there is worse than a stale sentence |
+| [AGENTS.md](../AGENTS.md) | Key Constraints states `R*` = 8, the `floor + 3` bound on it, and the bound's value at each capacity, as instructions that get acted on, so a stale value there is worse than a stale sentence |
 
 Two of those bite in particular.  A changed ceiling or floor moves the brackets **and** the
 bar a challenge has to clear, so CHALLENGES.md is a correctness target rather than a
@@ -624,5 +624,5 @@ everywhere, because only `optimal` is a security bound.
 [ADVERSARIAL-REVIEW-PLAN.md](../ADVERSARIAL-REVIEW-PLAN.md) § 7 keeps the same requirement
 as a standing audit item but defers to this table, because the copy it once carried fell a
 document behind.  What § 7 does own is the throughput figures (`hash-programs/README.md`,
-`README.md`, `CLAUDE.md`, and `research/README.md`), which §0 excludes from this file.  Add
+`README.md`, `AGENTS.md`, and `research/README.md`), which §0 excludes from this file.  Add
 a new carrier here, not there.

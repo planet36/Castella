@@ -449,7 +449,7 @@ assert perf claims from reading code (per the repo's own accuracy rule).
         maintained alongside the runs that produce them.  Audit against that list rather than
         against a copy here.
       - The **throughput** figures (in `hash-programs/README.md`, which owns them, and in
-        `README.md`, `CLAUDE.md`, and `research/README.md`) are this bullet's own.  The
+        `README.md`, `AGENTS.md`, and `research/README.md`) are this bullet's own.  The
         runbook's § 0 puts performance findings out of its scope, so no list but this one
         covers them.
 - [ ] **Gotchas to hunt for, and to demand documentation of.**
@@ -467,7 +467,7 @@ assert perf claims from reading code (per the repo's own accuracy rule).
     that a non-VAES build isn't mistaken for a different algorithm?
   - **Published digests are frozen.**  They are `tests/KAT.txt` and, separately, the tree
     digest `1204a8d4385f3a3f5b7d079a1e6fb95df84bdc62dd3d6cbf862b28d6081729a4` pinned in
-    `tests/tests.cpp` and quoted in `CLAUDE.md` as "must never change" (a digest, not a
+    `tests/tests.cpp` and quoted in `AGENTS.md` as "must never change" (a digest, not a
     commit hash).  Is the contract that a digest change is a breaking change stated where a
     contributor will see it?
   - **`httplib.h`** is committed in-tree (an external dependency the maintainer updates
@@ -515,7 +515,7 @@ assert perf claims from reading code (per the repo's own accuracy rule).
    reproduce what it promises.
 
    The ledger that does **not** exist covers everything else: the implementation,
-   performance, API, and CLI claims in `README.md`, `CLAUDE.md`, the subdirectory READMEs,
+   performance, API, and CLI claims in `README.md`, `AGENTS.md`, the subdirectory READMEs,
    and the `--help` output.  Build that one, marking each claim verified / refuted /
    untestable.
 

@@ -274,7 +274,7 @@ then attack it.
       the width boundary breaks decodability.  Adversarial input lengths straddling chunk
       255/256 are the test case.
 - [ ] **Thread/split independence, the invariant every parallel path depends on.**
-      SPEC.md and CLAUDE.md both insist the digest never depends on `num_threads`, leaf
+      SPEC.md insists that the digest never depends on `num_threads`, leaf
       compute order, or `add()` granularity.  This is the highest-value property to *try
       to break*.  Race the persistent pool and the batch path, exercise the ring
       backpressure bound, split `add()` pathologically, and diff digests across 1..N
@@ -549,7 +549,7 @@ assert perf claims from reading code (per the repo's own accuracy rule).
   the way.
 - A short **"undocumented gotchas"** list for the README/`--help`.
 
-**Ground rules (from CLAUDE.md).**
+**Ground rules.**
 - Verify every technical claim by compiling or running it, and never assert from memory.
 - Re-read source before analyzing it.
 - Make no branches, commits, or pushes without explicit approval.

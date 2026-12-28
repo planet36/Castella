@@ -31,13 +31,11 @@
 # RESULTS, as recorded:
 #     r     sweep   descent   enumeration
 #     3      841       824        823
-#     4     1151      1125       1123
+#     4     1152      1122       1121
 #     5     1633      1603       1602
-#     6     1887      1857       1855*
-#     7     2473      2448       2446*
-#     8     2725      2705       2699
-# The two starred ceilings are the 2026-12-26 z3 5.3.3 re-run's, whose sweeps found 1886
-# and 2475 instead, so those rows mix the two versions.
+#     6     1887      1857       1855
+#     7     2473      2448       2446
+#     8     2727      2698       2690
 #
 # The enumerations all ran out of clock with their shells INCOMPLETE.  That costs a
 # CEILING nothing, since any trail below the cap is itself the result, but it voids the
@@ -51,7 +49,8 @@
 # recorded under 4.16, and 5.3.3's determinism fixes change which model z3
 # returns, so every seeded sweep lands on a different trail and every shell on
 # a different cap.  A 2026-12-26 re-run under 5.3.3 gave 869, 1125, 1607, 1855,
-# 2446, and 2703, which is where the r = 6 and r = 7 ceilings come from.  Expect
+# 2446, and 2703, which is where the r = 6 and r = 7 ceilings come from.  Descending
+# the four it left heavier, on 2026-12-27, is where r = 4 and r = 8 come from.  Expect
 # this script to reach a ceiling of the same quality, not to reproduce one.
 
 set -u
@@ -72,17 +71,21 @@ TIME_LIMIT="${TIME_LIMIT:-14400}"
 
 # -M is PER PROCESS and these probes grow to ~2 GB over a few hours, so a
 # parallel batch needs N * MEM within RAM.  Eight at 2500 left 1.8 GiB of 15
-# GiB free.  r = 5 overrides this below because at 2500 it ends `unknown: max.
-# memory exceeded` after ONE trail, memory-bound rather than time-bound.
+# GiB free.  r = 4, r = 5, and r = 8 override this below because at 2500 they
+# end `unknown: max. memory exceeded` with hours of their clock unspent.  They
+# are memory-bound rather than time-bound, so a longer budget does not reach
+# their ceilings and a larger -M does.
 MEM="${MEM:-2500}"
 
-# How many solvers may run at once.  Four at -M 2500 is the most a 16 GiB box
-# takes, because six is 15 GB of worst-case allocation against 15 GiB with no
-# swap.  RSS grows with ELAPSED TIME rather than with r, since one check()
-# accumulates learned clauses for its whole budget, so a batch that looks safe
-# at 20 minutes need not be at four hours.  The launch loop below waits rather
-# than exceed this, so passing all six round counts at once is safe.
-MAX_JOBS="${MAX_JOBS:-4}"
+# How many solvers may run at once.  Three, because the overrides above take -M
+# to 4000 for three round counts, and four jobs could then allocate 14,500 MiB
+# against 15 GiB with no swap, where what ends the batch is the OOM killer
+# rather than a slowdown.  Three at 4000 is 12,000 MiB worst case.  RSS grows with
+# ELAPSED TIME rather than with r, since one check() accumulates learned clauses
+# for its whole budget, so a batch that looks safe at 20 minutes need not be at
+# four hours.  The launch loop below waits rather than exceed this, so passing
+# all six round counts at once is safe.
+MAX_JOBS="${MAX_JOBS:-3}"
 
 mode=enumerate
 dry_run=false
@@ -105,11 +108,11 @@ shift $((OPTIND - 1))
 #
 #   r  source                              seed   K     cap = best + K
 #   3  -A 129 --patterns 13                  11  -17     841 - 17 = 824
-#   4  -A 165 --patterns 11                   2  -26    1151 - 26 = 1125
+#   4  -A 165 --patterns 11                   2  -30    1152 - 30 = 1122
 #   5  --pattern-file patterns/pat-r5.json    5  -30    1633 - 30 = 1603
 #   6  --pattern-file patterns/pat-r6.json    2  -30    1887 - 30 = 1857
 #   7  --pattern-file patterns/pat-r7.json    8  -25    2473 - 25 = 2448
-#   8  --pattern-file patterns/pat-r8.json    1  -20    2725 - 20 = 2705
+#   8  --pattern-file patterns/pat-r8.json    1  -29    2727 - 29 = 2698
 #
 # At r = 3 and r = 4, --patterns N means "stop at the Nth pattern stage A
 # enumerates", so the number selects the winning pattern and is not a request
@@ -118,12 +121,14 @@ shift $((OPTIND - 1))
 recipe() {
     case "$1" in
         3) SEL=(-r 3 -A 129 --patterns 13 --random-seed 11 --cluster-shell -17) ;;
-        4) SEL=(-r 4 -A 165 --patterns 11 --random-seed  2 --cluster-shell -26) ;;
+        4) SEL=(-r 4 -A 165 --patterns 11 --random-seed  2 --cluster-shell -30)
+           r_mem=4000 ;;
         5) SEL=(-r 5 --pattern-file "$PATTERNS/pat-r5.json" --random-seed 5 --cluster-shell -30)
            r_mem=4000 ;;
         6) SEL=(-r 6 --pattern-file "$PATTERNS/pat-r6.json" --random-seed 2 --cluster-shell -30) ;;
         7) SEL=(-r 7 --pattern-file "$PATTERNS/pat-r7.json" --random-seed 8 --cluster-shell -25) ;;
-        8) SEL=(-r 8 --pattern-file "$PATTERNS/pat-r8.json" --random-seed 1 --cluster-shell -20) ;;
+        8) SEL=(-r 8 --pattern-file "$PATTERNS/pat-r8.json" --random-seed 1 --cluster-shell -29)
+           r_mem=4000 ;;
         *) return 1 ;;
     esac
 }

@@ -304,7 +304,7 @@ python3 permute-trail-search.py -r 8 --pattern-file patterns/pat-r8.json --no-mi
 # Every weight above is the best trail a SWEEP found, and none is the recorded
 # ceiling.  Both levers that produce the ceilings are scripted, and the script is the
 # route to prefer.  It carries the recipe table below, the nice -n 19, and the
-# concurrency and -M sizing (r = 5 needs 4000), and it logs to results/.
+# concurrency and -M sizing (r = 4, r = 5, and r = 8 need 4000), and it logs to results/.
 bash permute-trail-ceilings.bash -d 3 4 5 6 7 8   # descent    (--cluster 1)
 bash permute-trail-ceilings.bash -e 3 4 5 6 7 8   # enumerate  (--cluster 500), the default
 bash permute-trail-ceilings.bash -n -e 6          # print the command instead of running it

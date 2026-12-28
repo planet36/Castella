@@ -210,6 +210,31 @@ Output is line-buffered, so a long run redirected to a file can be watched with 
 
 ## 3. Bit-level trail search
 
+**Reproducing a recorded trail needs z3 4.16 in its own virtual environment.**  The
+system z3 has been 5.3.3 since 2026-12-25, and it lands on different trails than most
+of the figures below were recorded with, so under it these recipes reach a ceiling of
+the same quality rather than the same trail.  Pinning the version restores the trail.
+
+```bash
+cd research
+VENV=/path/to/z3-4.16-venv        # outside the tracked tree, wherever scratch output goes
+python3 -m venv "$VENV"
+"$VENV"/bin/pip install z3-solver==4.16.0.0
+"$VENV"/bin/python permute-trail-search.py --self-test     # must print "self-test OK"
+```
+
+Give the interpreter an ABSOLUTE path.  A relative one makes Python 3.14 print two
+`sys.prefix` RuntimeWarning lines into every log, which a marker grep then has to skip.
+The script takes z3 as a plain `import`, so the interpreter is the whole switch and no
+argument below changes.
+
+Verified 2026-12-28: under 4.16 the recipe table's r = 3 sweep, which is
+`-A 129 --patterns 13 --random-seed 11`, returned 841 at pattern 13, the recorded
+figure, in 22.1 min at exit 0, where 5.3.3 returns 890.  That covers the sweep
+step only.  The descent to 824 and the enumeration to 823 have not been re-run under
+4.16, so the recorded chain is reproduced at its first step and untested at the other
+two.
+
 ```bash
 cd research
 python3 permute-trail-search.py -r 1 --patterns 1 -t 600 --cluster 5000            # 4.3 min, 131 MB (z3 5.3.3); weight 54 proven + cluster 837 / 2^-51.75
@@ -325,7 +350,9 @@ bash permute-trail-ceilings.bash -n -e 6          # print the command instead of
 # r = 4 and r = 8 rows are wholly z3 5.3.3, from the 2026-12-27 descent, and both need
 # -M 4000, which permute-trail-ceilings.bash sets per recipe for them (see the memory
 # note below).  The r = 3 and r = 5 rows are wholly 4.16, since under 5.3.3 the same two
-# round counts reached only 859 and 1602, which falls short and ties.  At
+# round counts reached only 859 and 1602, which falls short and ties.  Reproducing
+# either needs the 4.16 virtual environment at the top of this section, under which the
+# r = 3 sweep step is confirmed to come back.  At
 # r = 3 and r = 4 --patterns N means
 # "stop at the Nth pattern stage A enumerates", so it SELECTS the winning pattern
 # instead of requesting more of them.  From r = 5 up it is inert, because the file

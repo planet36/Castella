@@ -333,6 +333,7 @@ python3 permute-trail-search.py -r 8 --pattern-file patterns/pat-r8.json --no-mi
 bash permute-trail-ceilings.bash -d 3 4 5 6 7 8   # descent    (--cluster 1)
 bash permute-trail-ceilings.bash -e 3 4 5 6 7 8   # enumerate  (--cluster 500), the default
 bash permute-trail-ceilings.bash -n -e 6          # print the command instead of running it
+PYTHON="$VENV"/bin/python bash permute-trail-ceilings.bash -e 3   # reproduce; $VENV set above
 #
 # THE RECIPE.  The seed and the pattern count record which sweep run won, and nothing
 # else in the repository derives them.  K is relative to that trail's own weight.

@@ -52,6 +52,11 @@
 # 2446, and 2703, which is where the r = 6 and r = 7 ceilings come from.  Descending
 # the four it left heavier, on 2026-12-27, is where r = 4 and r = 8 come from.  Expect
 # this script to reach a ceiling of the same quality, not to reproduce one.
+#
+# PINNING THE VERSION DOES REPRODUCE IT.  4.16.0.0 still installs from PyPI into its
+# own virtual environment, and RE-DERIVATION-RUNBOOK.md section 3 opens with that
+# recipe.  Pass PYTHON=<that venv>/bin/python to reproduce rather than to re-reach.
+# Verified for the r = 3 sweep step on 2026-12-28, which came back at 841.
 
 set -u
 
@@ -86,6 +91,14 @@ MEM="${MEM:-2500}"
 # four hours.  The launch loop below waits rather than exceed this, so passing
 # all six round counts at once is safe.
 MAX_JOBS="${MAX_JOBS:-3}"
+
+# Which interpreter runs the search, and so which z3 it imports.  The system
+# python3 has z3 5.3.3, which reaches a ceiling of the recorded quality on a
+# different trail.  Point this at a 4.16 virtual environment's bin/python to
+# reproduce the recorded trails instead (the header says what that buys, and
+# RE-DERIVATION-RUNBOOK.md section 3 has the recipe).  Give an absolute path, or
+# Python 3.14 writes two sys.prefix RuntimeWarning lines into every log.
+PYTHON="${PYTHON:-python3}"
 
 mode=enumerate
 dry_run=false
@@ -161,7 +174,7 @@ for R in "$@"; do
     # -u because the log is the only view into a run that lasts hours.  The
     # rate-limited --cluster progress line exists so that a stall and steady
     # progress look different from outside, and block buffering hides it.
-    cmd=(nice -n 19 python3 -u "$SEARCH" "${SEL[@]}" "${MODE_ARGS[@]}"
+    cmd=(nice -n 19 "$PYTHON" -u "$SEARCH" "${SEL[@]}" "${MODE_ARGS[@]}"
          "${COMMON[@]}" -M "$r_mem")
 
     if $dry_run; then

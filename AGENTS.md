@@ -157,7 +157,7 @@ Before asserting a technical claim, confirm it from the source, a compile, or a 
 
 ## Code Style / Comments
 
-Before writing any prose, including code comments and chat replies, read @COMMENT-STYLE.md and follow its rules.
+Before writing any prose, including code comments, commit messages, and chat replies, read @COMMENT-STYLE.md and follow its rules.
 
 The code follows three conventions that a reviewer could otherwise mistake for inconsistency:
 

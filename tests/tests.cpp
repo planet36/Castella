@@ -451,8 +451,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
         //
         // FROZEN.  This exact size and fill produce the pinned tree digest
         // 1204a8d4..., asserted near the end of this block.  Changing either
-        // one changes that digest, which must never change.  It is quoted in
-        // CLAUDE.md and ADVERSARIAL-REVIEW-PLAN.md too.
+        // one changes that digest, which must never change.
         std::vector<std::byte> X(3 * chunk_size + 41);
         for (int i = 0; i < std::ssize(X); ++i)
         {

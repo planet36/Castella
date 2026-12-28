@@ -392,9 +392,10 @@ procedure for re-deriving the figures.
 **What is still open is recorded in VERIFYING-CLAIMS.md § 16, not here**, and one whole
 line of it is closed by decision rather than by result.  Pushing the trail-search
 *ceilings* any further (more seeds, more patterns, deeper shells, or alternate MILP optima
-above r = 4) **was closed on 2026-08-08 and is not to be re-proposed.**  The ceilings
-bracket every shipped round count already, and every floor under them is a converged
-optimum, so what a tighter ceiling would buy is characterization, not margin.
+above r = 4) **was closed on 2026-08-08**, and § 10 carries that decision along with what
+reopened the line on 2026-12-26 and what still stands.  The ceilings bracket every
+shipped round count already, and every floor under them is a converged optimum, so what
+a tighter ceiling would buy is characterization, not margin.
 
 1. **Existing (keep and cite).**  These are the MILP active-S-box lower bounds
    (differential + linear, proven optimal), diffusion round counts, avalanche-matrix
@@ -636,7 +637,7 @@ in SPEC.md or research/README.md, and none of it is reopened by wanting a better
 | `R*` = 8 at every capacity | 2026-11-13 | Set by decision, replacing the 6/6/6/8 that was closed here on 2026-08-08, after a 4-round attack at `C` = 2 obliged 7 there.  It is 8 and not 7 so that it does not move often, and `floor + 3` is now a lower bound on it (7/6/6/8).  Neither lowering nor raising it is to be re-proposed.  Only the published commitment reopens it — see below. |
 | Raising `C_MIN` from 2 to 4 | 2026-11-14 | Declined.  The question came from the 4-round attack at `C` = 2, which `R*` = 8 already answers, leaving that row a margin of 4 rounds over its binding floor where `C` = 8 has 3.  The same differential reaches 3 rounds at every capacity, so `C` = 2 differs by one round of reach, and reach is answered in rounds.  Dropping `C` = 2 would remove the only 128-bit instance and invalidate every `C` = 2 digest. |
 | The "margin in bits" metric | 2026-08-08 | Rejected on the merits, not on the answer it gave.  It is the metric that happens to flatter the row under question, and doubling a *differential* bound buys nothing against the rebound, integral and algebraic attacks the margin exists to cover.  The rounds metric stays. |
-| Pushing the trail-search **ceilings** further | 2026-08-08 | The whole line: more seeds, more patterns, deeper shells, enumerating alternate MILP optima above r = 4.  The last batch re-ran all six ceilings, three at double the budget, and moved none.  Every round count through r = 8 is bracketed on a solved floor, so a tighter ceiling buys characterization, not margin. |
+| Pushing the trail-search **ceilings** further | 2026-08-08, reopened 2026-12-26 | The whole line: more seeds, more patterns, deeper shells, enumerating alternate MILP optima above r = 4.  The 2026-08-08 batch re-ran all six ceilings, three at double the budget, and moved none.  Every round count through r = 8 is bracketed on a solved floor, so a tighter ceiling buys characterization, not margin, and that rationale still holds.  What reopened the line was a new external fact rather than a wish for a tighter number.  The z3 4.16 to 5.3.3 upgrade changed which trails the recorded chain reaches at all, so re-running it on 2026-12-26, and descending on 2026-12-27 the differentials that run left heavier, moved r = 6, 7, 4, and 8 to 1855, 2446, 1121, and 2690.  No floor, no claim, and no `R*` row moved with them, so the line stays closed to re-proposal on its merits. |
 | `A(9)` and beyond | 2026-08-08 | Dropped on scope.  The shipped round count is 8, so r ≤ 8 covers it; above r = 8 superadditivity is the only source and that is enough for a number nothing depends on. |
 | Differential clustering at r ≥ 2 | 2026-08-07 | The r = 2 cluster enumeration was judged not worth its cost, and the shell enumerations that would supply the figures elsewhere are inside the closed ceiling line.  So first-order clustering is measured at r = 1 only (≈ 2 bits), and the gap is disclosed rather than queued (§5.3). |
 | Minimization as a ceiling lever | empirical, 2026-08-02 onward | Refuted rather than decided, and recorded here because it keeps looking attractive.  The 31 attempts at 600 s produced 0 improvements, and no minimization has ever completed at r ≥ 2. |

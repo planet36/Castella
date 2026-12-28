@@ -157,9 +157,7 @@ Before asserting a technical claim, confirm it from the source, a compile, or a 
 
 ## Code Style / Comments
 
-`COMMENT-STYLE.md` holds the prose rules.  They govern all prose, including chat replies.
-
-@COMMENT-STYLE.md
+Before writing any prose, including code comments and chat replies, read @COMMENT-STYLE.md and follow its rules.
 
 The code follows three conventions that a reviewer could otherwise mistake for inconsistency:
 

@@ -14,7 +14,7 @@ Each round of the permutation does the following:
 
   1. Perform 3 rounds of AES encryption on each element of the state array, where each element in each AES round uses a distinct round constant as its AES round key.
       * The number of AES rounds was empirically determined.  See [aes_enc_0-aes_num_rounds.cpp](research/aes_enc_0-aes_num_rounds.cpp).
-  2. Transpose the state, treating it as a 16×16 matrix of bytes.
+  2. Transpose the state, treating it as an `N`×`N` matrix of (128/`N`)-bit integers.
 
 The minimum number of permutation rounds was empirically determined.  See [permute-num\_rounds.cpp](research/permute-num_rounds.cpp).
 
